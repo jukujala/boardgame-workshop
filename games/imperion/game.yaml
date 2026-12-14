@@ -6,7 +6,8 @@
 # exports: how the face is used for each target. fit is one of
 #          raw   - the face as is
 #          bleed - re-render with bleed around the face (face shape must match the trim)
-#          frame - scale the face uniformly onto a border of frame_color
+#          frame - the face on a border of frame_color; scaled uniformly, or with
+#                  reflow: true re-rendered in the shape inside the border
 title: "Imperion: Rise to Power"
 players: 2-4
 playtime: 15-30 min
@@ -31,8 +32,9 @@ components:
       bonus:      {type: asset}
       flavor:     {type: text}
     exports:
-      # As the original prints: the face scaled onto a black border 55 px wide.
-      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55,
+      # As the original prints: a black border 55 px wide on every side. The
+      # face is re-rendered at 490x715 px to fill it, not stretched.
+      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55, reflow: true,
               deck_id: B6C5065E-3119-11EC-9B09-CEA3BE85CC60}
       print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
       tts:   {}
@@ -60,7 +62,7 @@ components:
     data: rules.md        # the ```rule-card blocks
     face: {width: 600, height: 825}
     exports:
-      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55}
+      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55, reflow: true}
       print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
       tts:   {}
 

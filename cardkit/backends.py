@@ -27,7 +27,8 @@ def html_backend(
     ids: list[str] | None = None,
     force: bool = False,
 ) -> RenderResult:
-    html = build_html(game, [c.name for c in components], ids)
+    page_root = options.out_dir / "html" if options.face and options.out_dir else None
+    html = build_html(game, [c.name for c in components], ids, face=options.face, page_root=page_root)
     # Render every card that built, even if others failed, so all problems show at once.
     result = render_pages(game, html, options, force=force) if html.pages else RenderResult()
     result.issues = html.issues + result.issues

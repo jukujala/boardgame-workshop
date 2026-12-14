@@ -24,7 +24,9 @@ class RenderOptions:
     """How to render. The defaults give the raw card face at the game's DPI.
 
     bleed and safe are in mm of the face. pixels_per_mm overrides the DPI, for
-    exports that need an exact pixel size.
+    exports that need an exact pixel size. face overrides the face size
+    ({width, height} in mm) of every card rendered, so the layout reflows to
+    another shape; the pages then go under out_dir/html.
     """
 
     scale: float = 1.0
@@ -33,9 +35,11 @@ class RenderOptions:
     pixels_per_mm: float | None = None
     out_dir: Path | None = None  # default build/png
     label: str = ""  # prefix for issues, e.g. the export target
+    face: dict | None = None  # {width, height} in mm; default each component's face
 
     def key(self) -> str:
-        return f"scale={self.scale} bleed={self.bleed} safe={self.safe} ppmm={self.pixels_per_mm}"
+        face = f" face={self.face['width']}x{self.face['height']}" if self.face else ""
+        return f"scale={self.scale} bleed={self.bleed} safe={self.safe} ppmm={self.pixels_per_mm}{face}"
 
     def query(self) -> str:
         q = {}
@@ -119,7 +123,7 @@ def render_pages(
         tab = context.new_page()
         current_size = None
         for page, out, key, digest in todo:
-            face = game.components[page.component].face
+            face = options.face or game.components[page.component].face
             vw = int(mm_to_css_px(face["width"] + 2 * options.bleed)) + 2
             vh = int(mm_to_css_px(face["height"] + 2 * options.bleed)) + 2
             if current_size != (vw, vh):

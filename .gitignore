@@ -19,3 +19,4 @@ ignored/
 # Claude Code local state
 .claude/worktrees/
 .claude/settings.local.json
+CLAUDE.local.md

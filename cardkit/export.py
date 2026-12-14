@@ -14,9 +14,12 @@ Fit rules:
            lines and art marked as bleeding run past the cut. The face shape
            must match the trim (within 1%). Text and icons are checked against
            the target's safe zone.
-    frame  scale the raw face uniformly to fit inside the product image minus
-           margin_px on every side (default: bleed + safe zone), on a frame_color
-           background
+    frame  put the face inside the product image minus margin_px on every side
+           (default: bleed + safe zone), on a frame_color background. By default
+           the raw face is scaled uniformly, so a face of another shape gets a
+           wider border on two sides. With reflow: true the card is re-rendered
+           with the face in the inner shape, so the border is even and nothing is
+           stretched: the layout (in % and cqh) reflows and art is cropped anew.
 
 Targets:
 
@@ -41,7 +44,7 @@ from PIL import Image
 
 from cardkit.backends import render
 from cardkit.browser import RenderOptions, png_path
-from cardkit.html import BACK_ID
+from cardkit.html import BACK_ID, _back_template
 from cardkit.issues import Issue
 from cardkit.project import Component, Game, GameError
 from cardkit.sizes import INCH, TGC_DPI, TGC_PRODUCTS, mm_to_px
@@ -123,7 +126,8 @@ def target(game: Game, comp: Component, name: str, defaults: dict | None = None)
 
 def _card_ids(comp: Component, game: Game, with_back: bool = True) -> list[str]:
     ids = [r["id"] for r in comp.rows]
-    if with_back and png_path(game, comp.name, BACK_ID).exists():
+    # From the config, not from a file left in build/ by an earlier build.
+    if with_back and _back_template(comp):
         ids.append(BACK_ID)
     return ids
 
@@ -133,7 +137,8 @@ def fitted_images(game: Game, t: Target) -> tuple[dict[str, Path], list[Issue]]:
     comp = t.comp
     ids = _card_ids(comp, game)
     if t.fit == "raw":
-        return {i: png_path(game, comp.name, i) for i in ids}, []
+        paths = {i: png_path(game, comp.name, i) for i in ids}
+        return {i: p for i, p in paths.items() if p.exists()}, []
     out_dir = export_dir(game) / "_fitted" / t.name
     if t.fit == "bleed":
         opts = RenderOptions(
@@ -144,19 +149,23 @@ def fitted_images(game: Game, t: Target) -> tuple[dict[str, Path], list[Issue]]:
             label=t.name,
         )
         result = render(game, [comp.name], opts)
-        paths = {i: png_path(game, comp.name, i, out_dir) for i in ids}
-        for card_id, path in paths.items():
+        paths, missing = _produced(game, t, ids, result, out_dir)
+        for path in paths.values():
             _ensure_size(path, t.image_px)
-        return paths, result.issues
+        return paths, result.issues + missing
     # frame
     full = t.image_px
     margin = t.conf.get("margin_px")
     margin = int(margin) if margin is not None else mm_to_px(t.bleed + t.safe, t.dpi)
     inner = (full[0] - 2 * margin, full[1] - 2 * margin)
     color = t.conf.get("frame_color", "black")
+    issues: list[Issue] = []
+    faces = {i: png_path(game, comp.name, i) for i in ids}
+    if t.conf.get("reflow"):
+        faces, issues = _reflowed_faces(game, t, ids, inner, out_dir / "_reflow")
     paths = {}
-    for card_id in ids:
-        img = Image.open(png_path(game, comp.name, card_id)).convert("RGB")
+    for card_id in faces:
+        img = Image.open(faces[card_id]).convert("RGB")
         s = min(inner[0] / img.width, inner[1] / img.height)
         size = (round(img.width * s), round(img.height * s))
         canvas = Image.new("RGB", full, color)
@@ -165,7 +174,45 @@ def fitted_images(game: Game, t: Target) -> tuple[dict[str, Path], list[Issue]]:
         path.parent.mkdir(parents=True, exist_ok=True)
         canvas.save(path)
         paths[card_id] = path
-    return paths, []
+    return paths, issues
+
+
+def _reflowed_faces(
+    game: Game, t: Target, ids: list[str], inner: tuple[int, int], out_dir: Path
+) -> tuple[dict[str, Path], list[Issue]]:
+    """Re-render the cards with the face in the shape of `inner` px: same height
+    in mm as the raw face, width to match, screenshot at exactly `inner`."""
+    face = t.comp.face
+    height = face["height"]
+    width = height * inner[0] / inner[1]
+    # px as resolve_face gives it: at the game's DPI, so templates read the same fields.
+    reflowed = {"width": width, "height": height, "px": (mm_to_px(width, game.dpi), face["px"][1])}
+    opts = RenderOptions(
+        face=reflowed,
+        pixels_per_mm=inner[1] / height,
+        out_dir=out_dir,
+        label=t.name,
+    )
+    result = render(game, [t.comp.name], opts)
+    paths, missing = _produced(game, t, ids, result, out_dir)
+    for path in paths.values():
+        _ensure_size(path, inner)
+    return paths, result.issues + missing
+
+
+def _produced(game: Game, t: Target, ids: list[str], result, out_dir: Path) -> tuple[dict[str, Path], list[Issue]]:
+    """The images of `ids` that this render wrote or found current in its cache.
+    A card whose page failed (e.g. a template error) is left out with an error,
+    never replaced by a stale image from an earlier export."""
+    fresh = set(result.rendered) | set(result.cached)
+    paths, missing = {}, []
+    for card_id in ids:
+        path = png_path(game, t.comp.name, card_id, out_dir)
+        if path in fresh:
+            paths[card_id] = path
+        else:
+            missing.append(Issue("error", f"{t.name}: card was not rendered; left out of the export", t.comp.name, card_id))
+    return paths, missing
 
 
 def _ensure_size(path: Path, px: tuple[int, int]) -> None:
@@ -178,7 +225,8 @@ def _ensure_size(path: Path, px: tuple[int, int]) -> None:
 def _copies(comp: Component, paths: dict[str, Path]) -> list[Path]:
     out = []
     for row in comp.rows:
-        out += [paths[row["id"]]] * comp.copies(row)
+        if row["id"] in paths:  # a card that failed to render is reported, not exported
+            out += [paths[row["id"]]] * comp.copies(row)
     return out
 
 
@@ -295,10 +343,11 @@ def export_tts(game: Game) -> tuple[list[Path], list[Issue]]:
     """
     out_dir = export_dir(game) / "tts"
     out_dir.mkdir(parents=True, exist_ok=True)
-    written, summary = [], {}
+    written, summary, issues = [], {}, []
     for comp in game.rendered_components():
         t = target(game, comp, "tts", defaults={"fit": "raw"})
-        paths, _ = fitted_images(game, t)
+        paths, found = fitted_images(game, t)
+        issues += found
         cards = _copies(comp, paths)
         if not cards:
             continue
@@ -326,7 +375,7 @@ def export_tts(game: Game) -> tuple[list[Path], list[Issue]]:
         written.append(back_path)
         summary[comp.name] = {"sheets": sheets, "back": back_path.name}
     (out_dir / "decks.json").write_text(json.dumps(summary, indent=2))
-    return written, []
+    return written, issues
 
 
 # ------------------------------------------------------------------ TGC
@@ -352,6 +401,8 @@ def export_tgc(game: Game, upload: bool = False, secrets: str | None = None) -> 
         issues += found
         out_dir = out_root / comp.name
         out_dir.mkdir(parents=True, exist_ok=True)
+        for old in out_dir.glob("*.png"):  # the folder holds exactly this export's cards
+            old.unlink()
         copies = {r["id"]: comp.copies(r) for r in comp.rows}
         faces, back = [], None
         for card_id, src in paths.items():
@@ -367,7 +418,11 @@ def export_tgc(game: Game, upload: bool = False, secrets: str | None = None) -> 
                 faces.append((path, copies[card_id]))
         plan.append((comp, t.conf.get("deck_id"), faces, back))
     if upload:
-        tgc_upload(plan, secrets)
+        if any(i.level == "error" for i in issues):
+            # Never change the remote decks from an export with errors; warnings are fine.
+            issues.append(Issue("error", "tgc: upload skipped, fix the errors above first"))
+        else:
+            tgc_upload(plan, secrets)
     return written, issues
 
 

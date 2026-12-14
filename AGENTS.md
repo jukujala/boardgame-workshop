@@ -91,8 +91,9 @@ When adding or changing a game's `setup.py`, before its first playtest:
 `cardkit build` renders the **raw card**: the face edge to edge, at the
 `face` size in game.yaml, with no bleed, border or safe zone. Making it
 printable is the job of an export target (`exports:` per component), which
-fits the face with `raw`, `bleed` (re-render with bleed) or `frame` (scale
-onto a border). Safe-zone warnings come from `bleed` targets at export time.
+fits the face with `raw`, `bleed` (re-render with bleed) or `frame` (put on
+a border: scaled, or with `reflow: true` re-rendered in the border's inner
+shape so the border is even). Safe-zone warnings come from `bleed` targets at export time.
 Never add print margins to a layout to satisfy a printer.
 
 ## Layout conventions

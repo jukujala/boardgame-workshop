@@ -129,7 +129,16 @@ def write_shared_files(game: Game) -> dict[str, Path]:
     return files
 
 
-def build_html(game: Game, only: list[str] | None = None, ids: list[str] | None = None) -> HtmlBuild:
+def build_html(
+    game: Game,
+    only: list[str] | None = None,
+    ids: list[str] | None = None,
+    face: dict | None = None,
+    page_root: Path | None = None,
+) -> HtmlBuild:
+    """Write a page per card. face ({width, height} in mm) overrides every
+    component's face size, for exports that reflow the layout to another shape;
+    give such pages their own page_root so they do not replace the raw cards'."""
     result = HtmlBuild()
     shared = write_shared_files(game)
     theme = game.root / game.config.get("theme", "theme.css")
@@ -155,9 +164,9 @@ def build_html(game: Game, only: list[str] | None = None, ids: list[str] | None 
         except Exception as e:  # noqa: BLE001 - report any error in user code
             result.issues.append(Issue("error", f"card.py failed to load: {e!r}", comp.name))
             continue
-        page_dir = html_dir(game) / comp.name
+        page_dir = (page_root or html_dir(game)) / comp.name
         page_dir.mkdir(parents=True, exist_ok=True)
-        face = comp.face
+        comp_face = face or comp.face
         render_dicts = []
 
         jobs = [(row["id"], "template.html", row) for row in comp.rows]
@@ -189,7 +198,7 @@ def build_html(game: Game, only: list[str] | None = None, ids: list[str] | None 
                 html = env.get_template(template_name).render(
                     card=card,
                     component=comp.name,
-                    face=face,
+                    face=comp_face,
                     game=game.config,
                     back_asset=comp.config.get("back"),
                     stylesheets=stylesheets,
@@ -220,7 +229,7 @@ def build_html(game: Game, only: list[str] | None = None, ids: list[str] | None 
                 render_dicts.append(
                     {"component": comp.name, "id": card_id, "copies": copies, "card": card}
                 )
-        if not ids:
+        if not ids and not face:
             (json_dir / f"{comp.name}.json").write_text(
                 json.dumps(render_dicts, indent=2, ensure_ascii=False, default=str)
             )

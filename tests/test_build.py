@@ -123,6 +123,107 @@ def test_export_fits(tiny_game):
     assert ImageChops.difference(sheet.crop((0, 0, 600, 825)), raw).getbbox() is None
 
 
+def _frame_widths(img: Image.Image) -> tuple[int, int]:
+    """Black border at the left and top, measured through the middle."""
+    w, h = img.size
+    left = next(x for x in range(w) if img.getpixel((x, h // 2)) != (0, 0, 0))
+    top = next(y for y in range(h) if img.getpixel((w // 2, y)) != (0, 0, 0))
+    return left, top
+
+
+def test_frame_reflow(tiny_game):
+    gy = tiny_game / "game.yaml"
+    gy.write_text(gy.read_text().replace("fit: frame, frame_color: black,", "fit: frame, frame_color: black, margin_px: 55,"))
+    game = load_game(str(tiny_game))
+    render(game)
+
+    # Uniform scale: a 600x825 face inside 490x715 gets a wider border top and bottom.
+    tgc, _ = export_tgc(game)
+    left, top = _frame_widths(Image.open([p for p in tgc if p.name == "a.png"][0]).convert("RGB"))
+    assert left == 55 and top > 70
+
+    # reflow: re-rendered in the inner shape, so the border is even.
+    gy.write_text(gy.read_text().replace("margin_px: 55,", "margin_px: 55, reflow: true,"))
+    game = load_game(str(tiny_game))
+    tgc, issues = export_tgc(game)
+    img = Image.open([p for p in tgc if p.name == "a.png"][0]).convert("RGB")
+    assert img.size == (600, 825)
+    assert _frame_widths(img) == (55, 55)
+    face = game.build_dir / "export" / "_fitted" / "tgc" / "_reflow" / "card" / "a.png"
+    assert Image.open(face).size == (490, 715)
+    # The raw cards are untouched, and layout issues of the reflowed render are reported.
+    assert Image.open(png_path(game, "card", "a")).size == (600, 825)
+    assert any(i.message.startswith("tgc:") and i.card == "b" for i in issues)
+
+
+def _reflow(tiny_game, tts=False):
+    gy = tiny_game / "game.yaml"
+    text = gy.read_text().replace("fit: frame, frame_color: black,", "fit: frame, frame_color: black, reflow: true,")
+    if tts:
+        text = text.replace("print: {width_mm", "tts: {product: mini, fit: frame, reflow: true}\n      print: {width_mm")
+    gy.write_text(text)
+
+
+def _fix_overflow(tiny_game):
+    csv = tiny_game / "data" / "cards.csv"
+    csv.write_text("id,name,kind,power,text,count\na,Alpha,red,3,Gain {coin}.,2\nb,Beta,blue,4,Short.,1\n")
+
+
+def test_tgc_upload_needs_no_errors(tiny_game, monkeypatch):
+    calls = []
+    monkeypatch.setattr("cardkit.export.tgc_upload", lambda plan, secrets: calls.append(plan))
+    _reflow(tiny_game)
+
+    # Card b overflows: an error, so nothing is uploaded.
+    _, issues = export_tgc(load_game(str(tiny_game)), upload=True)
+    assert calls == []
+    assert any("upload skipped" in i.message for i in issues)
+
+    # Without errors (warnings are fine), the upload goes ahead.
+    _fix_overflow(tiny_game)
+    _, issues = export_tgc(load_game(str(tiny_game)), upload=True)
+    assert not any(i.level == "error" for i in issues), issues
+    assert len(calls) == 1
+
+
+def test_reflow_face_px_and_failed_pages(tiny_game):
+    _reflow(tiny_game)
+    _fix_overflow(tiny_game)
+    tpl = tiny_game / "components" / "card" / "template.html"
+    tpl.write_text(tpl.read_text().replace("{{ card.name }}", "{{ card.name }} {{ face.px[0] }}"))
+    tgc, issues = export_tgc(load_game(str(tiny_game)))
+    assert not any(i.level == "error" for i in issues), issues
+    assert {"a.png", "b.png"} <= {p.name for p in tgc}
+
+    # A page that fails to build is reported and left out, not replaced by the earlier image.
+    tpl.write_text(tpl.read_text().replace("{{ face.px[0] }}", "{{ card.missing_field }}"))
+    tgc, issues = export_tgc(load_game(str(tiny_game)))
+    assert any(i.level == "error" and i.card == "a" and "not rendered" in i.message for i in issues)
+    assert "a.png" not in {p.name for p in tgc}
+    assert not (tiny_game / "build" / "export" / "tgc" / "card" / "a.png").exists()  # no stale copy
+
+
+def test_removed_back_is_not_exported(tiny_game):
+    game = load_game(str(tiny_game))
+    render(game)  # leaves build/png/card/_back.png behind
+    gy = tiny_game / "game.yaml"
+    gy.write_text(gy.read_text().replace("    back: back\n", ""))
+    _reflow(tiny_game)
+    _fix_overflow(tiny_game)
+    game = load_game(str(tiny_game))
+    render(game)
+    tgc, issues = export_tgc(game)
+    _, pdf_issues = export_pdf(game)
+    assert not any(i.level == "error" for i in issues + pdf_issues), issues + pdf_issues
+    assert "_back.png" not in {p.name for p in tgc}
+
+
+def test_tts_reports_reflow_issues(tiny_game):
+    _reflow(tiny_game, tts=True)
+    _, issues = export_tts(load_game(str(tiny_game)))
+    assert any(i.message.startswith("tts:") and i.card == "b" for i in issues)
+
+
 def test_bleed_needs_matching_shape(tiny_game):
     gy = tiny_game / "game.yaml"
     gy.write_text(gy.read_text().replace("tgc:   {product: mini, fit: frame,", "tgc:   {product: mini, fit: bleed,"))
