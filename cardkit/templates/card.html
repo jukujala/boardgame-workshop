@@ -1,0 +1,39 @@
+{#- Base page for every card. A component's template.html extends this:
+
+    {% extends "card.html" %}
+    {% block classes %}empire-{{ card.empire | lower }}{% endblock %}
+    {% block face %} ...layers... {% endblock %}
+
+  .face is the card face, edge to edge: position layers inside it with
+  percentages (0% to 100% of the face). .card is the face plus bleed, which is
+  0 in `cardkit build` and set by exports that print with bleed.
+-#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ component }} {{ card.id }}</title>
+{% for href in stylesheets %}
+<link rel="stylesheet" href="{{ href }}">
+{% endfor %}
+<style>
+:root {
+  --face-w: {{ face.width }}mm;
+  --face-h: {{ face.height }}mm;
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="card {{ component }} {% block classes %}{% endblock %}" data-component="{{ component }}" data-id="{{ card.id }}">
+  <div class="face">
+{% block face %}{% endblock %}
+  </div>
+  <div class="guides"><div class="trim-line"></div><div class="safe-line"></div></div>
+</div>
+{% for src in scripts %}
+<script src="{{ src }}"></script>
+{% endfor %}
+<script src="{{ script }}"></script>
+</body>
+</html>

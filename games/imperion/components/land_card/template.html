@@ -1,0 +1,14 @@
+{% extends "card.html" %}
+{% block classes %}empire-{{ card.empire | lower }}{% endblock %}
+{% block face %}
+<header class="layer land-heading">
+  <span class="empire-label">{{ card.empire }}</span>
+  <span class="city-name">{{ card.city }}</span>
+</header>
+<div class="layer point at-left">{{ icon("influence") }}</div>
+<div class="layer rule bleeds top-rule"></div>
+<div class="layer flavor text">{{ rich(card.flavor) }}</div>
+<div class="layer art bleeds"><img src="{{ asset(card.art) }}" alt="{{ card.city }}"></div>
+<div class="layer rule bleeds bottom-rule"></div>
+<div class="layer scoring at-center">{{ rich(card.scoring) }}</div>
+{% endblock %}

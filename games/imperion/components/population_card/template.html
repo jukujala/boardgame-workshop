@@ -1,0 +1,11 @@
+{% extends "card.html" %}
+{% block classes %}empire-{{ card.empire | lower }}{% endblock %}
+{% block face %}
+<div class="layer name at-center fit">{{ card.name }}</div>
+<div class="layer rule top-rule bleeds"></div>
+<div class="layer power at-center">{{ card.power_label }}</div>
+<div class="layer rule bottom-rule bleeds"></div>
+<div class="layer symbols at-left">
+  {{ icon(card.population) }}{% if card.bonus %}{{ icon(card.bonus) }}{% endif %}
+</div>
+{% endblock %}

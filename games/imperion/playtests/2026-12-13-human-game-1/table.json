@@ -1,0 +1,13 @@
+{
+  "game": "imperion",
+  "name": "human-game-1",
+  "seats": [
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "seed": 1213,
+  "commit": "76cbe38",
+  "created": "2026-12-13T12:20:43",
+  "mode": "players"
+}

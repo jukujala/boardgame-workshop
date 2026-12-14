@@ -1,0 +1,13 @@
+{
+  "game": "imperion",
+  "name": "agent-game-8",
+  "seats": [
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "seed": 1815080766,
+  "commit": "deff4c8",
+  "created": "2026-12-13T22:44:17",
+  "mode": "players"
+}

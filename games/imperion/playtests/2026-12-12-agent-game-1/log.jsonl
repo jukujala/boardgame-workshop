@@ -1,0 +1,191 @@
+{"op": "zone", "zone": "deck", "visibility": "hidden", "by": "setup", "tag": "setup", "seq": 1}
+{"op": "zone", "zone": "pool", "visibility": "public", "by": "setup", "tag": "setup", "seq": 2}
+{"op": "zone", "zone": "land:Egypt", "visibility": "top_public", "by": "setup", "tag": "setup", "seq": 3}
+{"op": "zone", "zone": "land:Greece", "visibility": "top_public", "by": "setup", "tag": "setup", "seq": 4}
+{"op": "zone", "zone": "land:Persia", "visibility": "top_public", "by": "setup", "tag": "setup", "seq": 5}
+{"op": "zone", "zone": "supply", "visibility": "public", "by": "setup", "tag": "setup", "seq": 6}
+{"op": "zone", "zone": "hand:P1", "visibility": "private", "owner": "P1", "by": "setup", "tag": "setup", "seq": 7}
+{"op": "zone", "zone": "played:P1", "visibility": "public", "owner": "P1", "by": "setup", "tag": "setup", "seq": 8}
+{"op": "zone", "zone": "influence:P1", "visibility": "public", "owner": "P1", "by": "setup", "tag": "setup", "seq": 9}
+{"op": "zone", "zone": "reserve:P1", "visibility": "public", "owner": "P1", "by": "setup", "tag": "setup", "seq": 10}
+{"op": "zone", "zone": "hand:P2", "visibility": "private", "owner": "P2", "by": "setup", "tag": "setup", "seq": 11}
+{"op": "zone", "zone": "played:P2", "visibility": "public", "owner": "P2", "by": "setup", "tag": "setup", "seq": 12}
+{"op": "zone", "zone": "influence:P2", "visibility": "public", "owner": "P2", "by": "setup", "tag": "setup", "seq": 13}
+{"op": "zone", "zone": "reserve:P2", "visibility": "public", "owner": "P2", "by": "setup", "tag": "setup", "seq": 14}
+{"op": "zone", "zone": "hand:P3", "visibility": "private", "owner": "P3", "by": "setup", "tag": "setup", "seq": 15}
+{"op": "zone", "zone": "played:P3", "visibility": "public", "owner": "P3", "by": "setup", "tag": "setup", "seq": 16}
+{"op": "zone", "zone": "influence:P3", "visibility": "public", "owner": "P3", "by": "setup", "tag": "setup", "seq": 17}
+{"op": "zone", "zone": "reserve:P3", "visibility": "public", "owner": "P3", "by": "setup", "tag": "setup", "seq": 18}
+{"op": "add_tokens", "zone": "supply", "kind": "army", "n": 20, "by": "setup", "tag": "setup", "seq": 19}
+{"op": "add_tokens", "zone": "supply", "kind": "diplomat", "n": 8, "by": "setup", "tag": "setup", "seq": 20}
+{"op": "tokens", "kind": "army", "n": 5, "from": "supply", "to": "reserve:P1", "by": "setup", "tag": "setup", "seen_by": ["P1", "P2", "P3"], "seq": 21}
+{"op": "tokens", "kind": "diplomat", "n": 2, "from": "supply", "to": "reserve:P1", "by": "setup", "tag": "setup", "seen_by": ["P1", "P2", "P3"], "seq": 22}
+{"op": "tokens", "kind": "army", "n": 5, "from": "supply", "to": "reserve:P2", "by": "setup", "tag": "setup", "seen_by": ["P1", "P2", "P3"], "seq": 23}
+{"op": "tokens", "kind": "diplomat", "n": 2, "from": "supply", "to": "reserve:P2", "by": "setup", "tag": "setup", "seen_by": ["P1", "P2", "P3"], "seq": 24}
+{"op": "tokens", "kind": "army", "n": 5, "from": "supply", "to": "reserve:P3", "by": "setup", "tag": "setup", "seen_by": ["P1", "P2", "P3"], "seq": 25}
+{"op": "tokens", "kind": "diplomat", "n": 2, "from": "supply", "to": "reserve:P3", "by": "setup", "tag": "setup", "seen_by": ["P1", "P2", "P3"], "seq": 26}
+{"op": "add_cards", "zone": "land:Egypt", "cards": ["land_card:1#0", "land_card:2#0", "land_card:3#0", "land_card:4#0", "land_card:5#0", "land_card:6#0", "land_card:7#0"], "by": "setup", "tag": "setup", "seen_by": [], "seq": 27}
+{"op": "shuffle", "zone": "land:Egypt", "by": "setup", "tag": "setup", "seq": 28}
+{"op": "add_cards", "zone": "land:Greece", "cards": ["land_card:15#0", "land_card:16#0", "land_card:17#0", "land_card:18#0", "land_card:19#0", "land_card:20#0", "land_card:21#0"], "by": "setup", "tag": "setup", "seen_by": [], "seq": 29}
+{"op": "shuffle", "zone": "land:Greece", "by": "setup", "tag": "setup", "seq": 30}
+{"op": "add_cards", "zone": "land:Persia", "cards": ["land_card:8#0", "land_card:9#0", "land_card:10#0", "land_card:11#0", "land_card:12#0", "land_card:13#0", "land_card:14#0"], "by": "setup", "tag": "setup", "seen_by": [], "seq": 31}
+{"op": "shuffle", "zone": "land:Persia", "by": "setup", "tag": "setup", "seq": 32}
+{"op": "add_cards", "zone": "deck", "cards": ["population_card:1#0", "population_card:2#0", "population_card:3#0", "population_card:4#0", "population_card:5#0", "population_card:6#0", "population_card:7#0", "population_card:8#0", "population_card:9#0", "population_card:10#0", "population_card:11#0", "population_card:12#0", "population_card:13#0", "population_card:14#0", "population_card:15#0", "population_card:16#0", "population_card:17#0", "population_card:18#0", "population_card:19#0", "population_card:20#0", "population_card:21#0", "population_card:22#0", "population_card:23#0", "population_card:24#0", "population_card:25#0", "population_card:26#0", "population_card:27#0", "population_card:28#0", "population_card:29#0", "population_card:30#0"], "by": "setup", "tag": "setup", "seen_by": [], "seq": 33}
+{"op": "shuffle", "zone": "deck", "by": "setup", "tag": "setup", "seq": 34}
+{"op": "move", "card": "population_card:18#0", "from": "deck", "to": "hand:P1", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1"], "seq": 35}
+{"op": "move", "card": "population_card:6#0", "from": "deck", "to": "hand:P2", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P2"], "seq": 36}
+{"op": "move", "card": "population_card:4#0", "from": "deck", "to": "hand:P3", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P3"], "seq": 37}
+{"op": "move", "card": "population_card:13#0", "from": "deck", "to": "hand:P1", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1"], "seq": 38}
+{"op": "move", "card": "population_card:26#0", "from": "deck", "to": "hand:P2", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P2"], "seq": 39}
+{"op": "move", "card": "population_card:30#0", "from": "deck", "to": "hand:P3", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P3"], "seq": 40}
+{"op": "move", "card": "population_card:16#0", "from": "deck", "to": "hand:P1", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1"], "seq": 41}
+{"op": "move", "card": "population_card:20#0", "from": "deck", "to": "hand:P2", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P2"], "seq": 42}
+{"op": "move", "card": "population_card:23#0", "from": "deck", "to": "hand:P3", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P3"], "seq": 43}
+{"op": "move", "card": "population_card:12#0", "from": "deck", "to": "hand:P1", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1"], "seq": 44}
+{"op": "move", "card": "population_card:19#0", "from": "deck", "to": "hand:P2", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P2"], "seq": 45}
+{"op": "move", "card": "population_card:15#0", "from": "deck", "to": "hand:P3", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P3"], "seq": 46}
+{"op": "move", "card": "population_card:11#0", "from": "deck", "to": "hand:P1", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1"], "seq": 47}
+{"op": "move", "card": "population_card:27#0", "from": "deck", "to": "hand:P2", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P2"], "seq": 48}
+{"op": "move", "card": "population_card:29#0", "from": "deck", "to": "hand:P3", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P3"], "seq": 49}
+{"op": "move", "card": "population_card:21#0", "from": "deck", "to": "hand:P1", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1"], "seq": 50}
+{"op": "move", "card": "population_card:5#0", "from": "deck", "to": "hand:P2", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P2"], "seq": 51}
+{"op": "move", "card": "population_card:2#0", "from": "deck", "to": "hand:P3", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P3"], "seq": 52}
+{"op": "move", "card": "population_card:17#0", "from": "deck", "to": "pool", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 53}
+{"op": "move", "card": "population_card:7#0", "from": "deck", "to": "pool", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 54}
+{"op": "move", "card": "population_card:3#0", "from": "deck", "to": "pool", "by": "setup", "tag": "setup", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 55}
+{"op": "note", "kind": "info", "text": "First player: P1. Turn order is clockwise: P1, P2, P3.", "by": "setup", "tag": "setup", "seq": 56}
+{"op": "move", "card": "population_card:21#0", "from": "hand:P1", "to": "played:P1", "by": "P1", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 57}
+{"op": "note", "kind": "question", "text": "P3 before play: is the tie-breaker 'higher card number' the power number on the card played this round? Ruled yes (the number on population cards is power).", "by": "referee", "tag": null, "seq": 58}
+{"op": "note", "kind": "ruling", "text": "A bid is either armies or exactly one diplomat, never both: rules say 'bid one diplomat instead of armies'. (Asked by P3 before play; open designer question from the blind read.)", "by": "referee", "tag": null, "seq": 59}
+{"op": "note", "kind": "question", "text": "P2 before play: which population cards have influence icons? The table view lists them as 'bonus: influence'; the rules say 'influence icon'. Answered: those cards.", "by": "referee", "tag": null, "seq": 60}
+{"op": "note", "kind": "ruling", "text": "Asked by P2: a losing diplomat bid keeps the diplomat unless spent on a land; an army winner pays only armies; a diplomat bid ties at 0 with other zero bids and the higher played card wins the tie (rules: diplomat counts as zero; ties by card number).", "by": "referee", "tag": null, "seq": 61}
+{"op": "note", "kind": "info", "text": "Mode players: seats make their own bonus moves (tokens from supply, cards from the deck); the referee checks them.", "by": "referee", "tag": null, "seq": 62}
+{"op": "move", "card": "population_card:26#0", "from": "hand:P2", "to": "played:P2", "by": "P2", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 63}
+{"op": "move", "card": "population_card:23#0", "from": "hand:P3", "to": "played:P3", "by": "P3", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 64}
+{"op": "commit", "name": "bid", "from": "reserve:P3", "tokens": {"diplomat": 1}, "cards": [], "by": "P3", "tag": "bid", "seen_by": ["P3"], "seq": 65}
+{"op": "commit", "name": "bid", "from": "reserve:P2", "tokens": {"diplomat": 1}, "cards": [], "by": "P2", "tag": "bid", "seen_by": ["P2"], "seq": 66}
+{"op": "commit", "name": "bid", "from": "reserve:P1", "tokens": {"diplomat": 1}, "cards": [], "by": "P1", "tag": "bid", "seen_by": ["P1"], "seq": 67}
+{"op": "reveal", "name": "bid", "by": "referee", "tag": "reveal_bids", "zones": ["bid:P3", "bid:P2", "bid:P1"], "seq": 68}
+{"op": "note", "kind": "info", "text": "Round 1: all bid a diplomat (0 armies). Ranking by played card: P2 (Darius 26), P3 (Inaros 23), P1 (Ptolemy I 21). P2 wins and is first player next round.", "by": "referee", "tag": null, "seq": 69}
+{"op": "note", "kind": "ruling", "text": "Several diplomats spent on the same land pile take lands in the round's ranking order (here P3 before P1). Spent diplomats go to supply; unspent bid diplomats return to reserve. (Open designer question: order of diplomats.)", "by": "referee", "tag": null, "seq": 70}
+{"op": "move", "card": "land_card:17#0", "from": "land:Greece", "to": "influence:P2", "by": "P2", "tag": "win_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 71}
+{"op": "move", "card": "population_card:7#0", "from": "pool", "to": "influence:P2", "by": "P2", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 72}
+{"op": "move", "card": "population_card:3#0", "from": "pool", "to": "influence:P3", "by": "P3", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 73}
+{"op": "move", "card": "population_card:17#0", "from": "pool", "to": "influence:P1", "by": "P1", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 74}
+{"op": "move", "card": "land_card:3#0", "from": "land:Egypt", "to": "influence:P3", "by": "P3", "tag": "diplomat_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 75}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P3", "to": "supply", "by": "P3", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 76}
+{"op": "move", "card": "land_card:12#0", "from": "land:Persia", "to": "influence:P2", "by": "P2", "tag": "diplomat_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 77}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P2", "to": "supply", "by": "P2", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 78}
+{"op": "move", "card": "land_card:4#0", "from": "land:Egypt", "to": "influence:P1", "by": "P1", "tag": "diplomat_land", "seen_by": ["P1", "P2", "P3"], "seq": 79}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P1", "to": "supply", "by": "P1", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 80}
+{"op": "move", "card": "population_card:21#0", "from": "played:P1", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 81}
+{"op": "move", "card": "population_card:26#0", "from": "played:P2", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 82}
+{"op": "move", "card": "population_card:23#0", "from": "played:P3", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 83}
+{"op": "note", "kind": "info", "text": "Round 1 end: all three bid a diplomat and all three got a land (winner's land + diplomat for P2). Nobody spent armies.", "by": "referee", "tag": null, "seq": 84}
+{"op": "move", "card": "population_card:27#0", "from": "hand:P2", "to": "played:P2", "by": "P2", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 85}
+{"op": "move", "card": "population_card:30#0", "from": "hand:P3", "to": "played:P3", "by": "P3", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 86}
+{"op": "move", "card": "population_card:18#0", "from": "hand:P1", "to": "played:P1", "by": "P1", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 87}
+{"op": "commit", "name": "bid", "from": "reserve:P2", "tokens": {"army": 2}, "cards": [], "by": "P2", "tag": "bid", "seen_by": ["P2"], "seq": 88}
+{"op": "commit", "name": "bid", "from": "reserve:P1", "tokens": {"army": 2}, "cards": [], "by": "P1", "tag": "bid", "seen_by": ["P1"], "seq": 89}
+{"op": "commit", "name": "bid", "from": "reserve:P3", "tokens": {"diplomat": 1}, "cards": [], "by": "P3", "tag": "bid", "seen_by": ["P3"], "seq": 90}
+{"op": "reveal", "name": "bid", "by": "referee", "tag": "reveal_bids", "zones": ["bid:P3", "bid:P2", "bid:P1"], "seq": 91}
+{"op": "note", "kind": "info", "text": "Round 2: P2 2 armies (Leonidas 27), P1 2 armies (Pausanias 18), P3 diplomat (Amasis II 30). Ranking P2, P1, P3: P2 wins on the tie by card.", "by": "referee", "tag": null, "seq": 92}
+{"op": "note", "kind": "ruling", "text": "Paid armies go to the supply; losers' bid armies return to their reserve. (Open designer question: where paid armies go.)", "by": "referee", "tag": null, "seq": 93}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P2", "to": "supply", "by": "P2", "tag": "pay_bid", "seen_by": ["P1", "P2", "P3"], "seq": 94}
+{"op": "move", "card": "land_card:7#0", "from": "land:Egypt", "to": "influence:P2", "by": "P2", "tag": "win_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 95}
+{"op": "move", "card": "population_card:26#0", "from": "pool", "to": "influence:P2", "by": "P2", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 96}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P1", "to": "reserve:P1", "by": "P1", "tag": "return_bid", "seen_by": ["P1", "P2", "P3"], "seq": 97}
+{"op": "move", "card": "population_card:23#0", "from": "pool", "to": "influence:P1", "by": "P1", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 98}
+{"op": "move", "card": "population_card:21#0", "from": "pool", "to": "influence:P3", "by": "P3", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 99}
+{"op": "move", "card": "land_card:5#0", "from": "land:Egypt", "to": "influence:P3", "by": "P3", "tag": "diplomat_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 100}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P3", "to": "supply", "by": "P3", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 101}
+{"op": "move", "card": "population_card:18#0", "from": "played:P1", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 102}
+{"op": "move", "card": "population_card:27#0", "from": "played:P2", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 103}
+{"op": "move", "card": "population_card:30#0", "from": "played:P3", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 104}
+{"op": "move", "card": "population_card:19#0", "from": "hand:P2", "to": "played:P2", "by": "P2", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 105}
+{"op": "move", "card": "population_card:29#0", "from": "hand:P3", "to": "played:P3", "by": "P3", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 106}
+{"op": "move", "card": "population_card:11#0", "from": "hand:P1", "to": "played:P1", "by": "P1", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 107}
+{"op": "commit", "name": "bid", "from": "reserve:P1", "tokens": {"diplomat": 1}, "cards": [], "by": "P1", "tag": "bid", "seen_by": ["P1"], "seq": 108}
+{"op": "commit", "name": "bid", "from": "reserve:P3", "tokens": {"army": 3}, "cards": [], "by": "P3", "tag": "bid", "seen_by": ["P3"], "seq": 109}
+{"op": "commit", "name": "bid", "from": "reserve:P2", "tokens": {"diplomat": 1}, "cards": [], "by": "P2", "tag": "bid", "seen_by": ["P2"], "seq": 110}
+{"op": "reveal", "name": "bid", "by": "referee", "tag": "reveal_bids", "zones": ["bid:P3", "bid:P2", "bid:P1"], "seq": 111}
+{"op": "note", "kind": "info", "text": "Round 3: P3 3 armies (Alexander 29), P2 diplomat (Mardonius 19), P1 diplomat (Kerameikos 11). Ranking P3, P2, P1. Diplomats go to different piles (P2 Persia, P1 Greece), so each spends right after its pool pick; the order cannot matter.", "by": "referee", "tag": null, "seq": 112}
+{"op": "tokens", "kind": "army", "n": 3, "from": "bid:P3", "to": "supply", "by": "P3", "tag": "pay_bid", "seen_by": ["P1", "P2", "P3"], "seq": 113}
+{"op": "move", "card": "land_card:13#0", "from": "land:Persia", "to": "influence:P3", "by": "P3", "tag": "win_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 114}
+{"op": "move", "card": "population_card:30#0", "from": "pool", "to": "influence:P3", "by": "P3", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 115}
+{"op": "move", "card": "population_card:27#0", "from": "pool", "to": "influence:P2", "by": "P2", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 116}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "supply", "to": "reserve:P2", "by": "P2", "tag": "noble_pair_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 117}
+{"op": "move", "card": "land_card:11#0", "from": "land:Persia", "to": "influence:P2", "by": "P2", "tag": "diplomat_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 118}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P2", "to": "supply", "by": "P2", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 119}
+{"op": "move", "card": "population_card:18#0", "from": "pool", "to": "influence:P1", "by": "P1", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 120}
+{"op": "tokens", "kind": "army", "n": 2, "from": "supply", "to": "reserve:P1", "by": "P1", "tag": "soldier_pair_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 121}
+{"op": "move", "card": "land_card:18#0", "from": "land:Greece", "to": "influence:P1", "by": "P1", "tag": "diplomat_land", "seen_by": ["P1", "P2", "P3"], "seq": 122}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P1", "to": "supply", "by": "P1", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 123}
+{"op": "move", "card": "population_card:11#0", "from": "played:P1", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 124}
+{"op": "move", "card": "population_card:19#0", "from": "played:P2", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 125}
+{"op": "move", "card": "population_card:29#0", "from": "played:P3", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 126}
+{"op": "move", "card": "population_card:15#0", "from": "hand:P3", "to": "played:P3", "by": "P3", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 127}
+{"op": "move", "card": "population_card:16#0", "from": "hand:P1", "to": "played:P1", "by": "P1", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 128}
+{"op": "move", "card": "population_card:20#0", "from": "hand:P2", "to": "played:P2", "by": "P2", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 129}
+{"op": "commit", "name": "bid", "from": "reserve:P3", "tokens": {"army": 2}, "cards": [], "by": "P3", "tag": "bid", "seen_by": ["P3"], "seq": 130}
+{"op": "commit", "name": "bid", "from": "reserve:P1", "tokens": {"army": 4}, "cards": [], "by": "P1", "tag": "bid", "seen_by": ["P1"], "seq": 131}
+{"op": "commit", "name": "bid", "from": "reserve:P2", "tokens": {"diplomat": 1}, "cards": [], "by": "P2", "tag": "bid", "seen_by": ["P2"], "seq": 132}
+{"op": "reveal", "name": "bid", "by": "referee", "tag": "reveal_bids", "zones": ["bid:P3", "bid:P2", "bid:P1"], "seq": 133}
+{"op": "note", "kind": "info", "text": "Round 4: P1 4 armies (Euclid 16), P3 2 armies (Irrigation engineers 15), P2 diplomat (Pericles 20). Ranking P1, P3, P2.", "by": "referee", "tag": null, "seq": 134}
+{"op": "tokens", "kind": "army", "n": 4, "from": "bid:P1", "to": "supply", "by": "P1", "tag": "pay_bid", "seen_by": ["P1", "P2", "P3"], "seq": 135}
+{"op": "move", "card": "land_card:6#0", "from": "land:Egypt", "to": "influence:P1", "by": "P1", "tag": "win_land", "seen_by": ["P1", "P2", "P3"], "seq": 136}
+{"op": "move", "card": "population_card:19#0", "from": "pool", "to": "influence:P1", "by": "P1", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 137}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P3", "to": "reserve:P3", "by": "P3", "tag": "return_bid", "seen_by": ["P1", "P2", "P3"], "seq": 138}
+{"op": "move", "card": "population_card:29#0", "from": "pool", "to": "influence:P3", "by": "P3", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 139}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "supply", "to": "reserve:P3", "by": "P3", "tag": "noble_pair_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 140}
+{"op": "move", "card": "population_card:11#0", "from": "pool", "to": "influence:P2", "by": "P2", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 141}
+{"op": "move", "card": "land_card:21#0", "from": "land:Greece", "to": "influence:P2", "by": "P2", "tag": "diplomat_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 142}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P2", "to": "supply", "by": "P2", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 143}
+{"op": "move", "card": "population_card:16#0", "from": "played:P1", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 144}
+{"op": "move", "card": "population_card:20#0", "from": "played:P2", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 145}
+{"op": "move", "card": "population_card:15#0", "from": "played:P3", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 146}
+{"op": "move", "card": "population_card:13#0", "from": "hand:P1", "to": "played:P1", "by": "P1", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 147}
+{"op": "move", "card": "population_card:6#0", "from": "hand:P2", "to": "played:P2", "by": "P2", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 148}
+{"op": "move", "card": "population_card:2#0", "from": "hand:P3", "to": "played:P3", "by": "P3", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 149}
+{"op": "commit", "name": "bid", "from": "reserve:P3", "tokens": {"army": 2}, "cards": [], "by": "P3", "tag": "bid", "seen_by": ["P3"], "seq": 150}
+{"op": "commit", "name": "bid", "from": "reserve:P1", "tokens": {"army": 2}, "cards": [], "by": "P1", "tag": "bid", "seen_by": ["P1"], "seq": 151}
+{"op": "commit", "name": "bid", "from": "reserve:P2", "tokens": {"army": 3}, "cards": [], "by": "P2", "tag": "bid", "seen_by": ["P2"], "seq": 152}
+{"op": "reveal", "name": "bid", "by": "referee", "tag": "reveal_bids", "zones": ["bid:P3", "bid:P2", "bid:P1"], "seq": 153}
+{"op": "note", "kind": "info", "text": "Round 5: P2 3 armies (Persian roads 6), P1 2 armies (Archimedes 13), P3 2 armies (Helots 2). Ranking P2, P1, P3. P2 and P3 both said a high bid is free when you lose, since losers keep their bid, and it improves the pick order.", "by": "referee", "tag": null, "seq": 154}
+{"op": "tokens", "kind": "army", "n": 3, "from": "bid:P2", "to": "supply", "by": "P2", "tag": "pay_bid", "seen_by": ["P1", "P2", "P3"], "seq": 155}
+{"op": "move", "card": "land_card:20#0", "from": "land:Greece", "to": "influence:P2", "by": "P2", "tag": "win_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 156}
+{"op": "move", "card": "population_card:20#0", "from": "pool", "to": "influence:P2", "by": "P2", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 157}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "supply", "to": "reserve:P2", "by": "P2", "tag": "diplomat_icon_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 158}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P1", "to": "reserve:P1", "by": "P1", "tag": "return_bid", "seen_by": ["P1", "P2", "P3"], "seq": 159}
+{"op": "move", "card": "population_card:15#0", "from": "pool", "to": "influence:P1", "by": "P1", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 160}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "supply", "to": "reserve:P1", "by": "P1", "tag": "artisan_pair_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 161}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P3", "to": "reserve:P3", "by": "P3", "tag": "return_bid", "seen_by": ["P1", "P2", "P3"], "seq": 162}
+{"op": "move", "card": "population_card:16#0", "from": "pool", "to": "influence:P3", "by": "P3", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 163}
+{"op": "move", "card": "population_card:13#0", "from": "played:P1", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 164}
+{"op": "move", "card": "population_card:6#0", "from": "played:P2", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 165}
+{"op": "move", "card": "population_card:2#0", "from": "played:P3", "to": "pool", "by": "referee", "tag": "prepare_pool", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 166}
+{"op": "note", "kind": "info", "text": "Round 6 (last): each seat holds one card, so the plays are forced; the referee asks all three at once instead of in turn order (P2, P3, P1).", "by": "referee", "tag": null, "seq": 167}
+{"op": "move", "card": "population_card:5#0", "from": "hand:P2", "to": "played:P2", "by": "P2", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 168}
+{"op": "move", "card": "population_card:12#0", "from": "hand:P1", "to": "played:P1", "by": "P1", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 169}
+{"op": "move", "card": "population_card:4#0", "from": "hand:P3", "to": "played:P3", "by": "P3", "tag": "play_card", "seen_by": ["P1", "P2", "P3"], "seq": 170}
+{"op": "commit", "name": "bid", "from": "reserve:P2", "tokens": {"diplomat": 1}, "cards": [], "by": "P2", "tag": "bid", "seen_by": ["P2"], "seq": 171}
+{"op": "commit", "name": "bid", "from": "reserve:P1", "tokens": {"army": 2}, "cards": [], "by": "P1", "tag": "bid", "seen_by": ["P1"], "seq": 172}
+{"op": "commit", "name": "bid", "from": "reserve:P3", "tokens": {"army": 2}, "cards": [], "by": "P3", "tag": "bid", "seen_by": ["P3"], "seq": 173}
+{"op": "reveal", "name": "bid", "by": "referee", "tag": "reveal_bids", "zones": ["bid:P3", "bid:P2", "bid:P1"], "seq": 174}
+{"op": "note", "kind": "info", "text": "Round 6: P1 2 armies (Temple artisans 12), P3 2 armies (Pausanias of Orestis 4), P2 diplomat (The machimoi 5). Ranking P1, P3, P2.", "by": "referee", "tag": null, "seq": 175}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P1", "to": "supply", "by": "P1", "tag": "pay_bid", "seen_by": ["P1", "P2", "P3"], "seq": 176}
+{"op": "move", "card": "land_card:19#0", "from": "land:Greece", "to": "influence:P1", "by": "P1", "tag": "win_land", "seen_by": ["P1", "P2", "P3"], "seq": 177}
+{"op": "move", "card": "population_card:6#0", "from": "pool", "to": "influence:P1", "by": "P1", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 178}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "supply", "to": "reserve:P1", "by": "P1", "tag": "diplomat_icon_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 179}
+{"op": "tokens", "kind": "army", "n": 2, "from": "bid:P3", "to": "reserve:P3", "by": "P3", "tag": "return_bid", "seen_by": ["P1", "P2", "P3"], "seq": 180}
+{"op": "move", "card": "population_card:2#0", "from": "pool", "to": "influence:P3", "by": "P3", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 181}
+{"op": "move", "card": "population_card:8#0", "from": "deck", "to": "influence:P3", "by": "P3", "tag": "farmer_pair_bonus", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 182}
+{"op": "move", "card": "population_card:13#0", "from": "pool", "to": "influence:P2", "by": "P2", "tag": "take_pool", "seen_by": ["P1", "P2", "P3"], "seq": 183}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "supply", "to": "reserve:P2", "by": "P2", "tag": "artisan_pair_bonus", "seen_by": ["P1", "P2", "P3"], "seq": 184}
+{"op": "move", "card": "land_card:1#0", "from": "land:Egypt", "to": "influence:P2", "by": "P2", "tag": "diplomat_land", "pick": "top", "seen_by": ["P1", "P2", "P3"], "seq": 185}
+{"op": "tokens", "kind": "diplomat", "n": 1, "from": "bid:P2", "to": "supply", "by": "P2", "tag": "spend_diplomat", "seen_by": ["P1", "P2", "P3"], "seq": 186}
+{"op": "note", "kind": "score", "text": "P2 12.5: 7 lands; sets Thebes, Babylon, Crete, Rhodes (4 Greek cards), Macedonia = 5; Sardis and Alexandria 0; 1 diplomat 0.5.", "by": "referee", "tag": null, "seq": 187}
+{"op": "note", "kind": "score", "text": "P1 10.5: 4 lands; Corinth 2, Amarna 1 and Ionia 1 (three soldiers), Elephantine 1; 1 army + 2 diplomats 1.5.", "by": "referee", "tag": null, "seq": 188}
+{"op": "note", "kind": "score", "text": "P3 9.5: 3 lands; Heliopolis 1 (four Egypt cards), Memphis 1 and Pasargadae 1 (Greek+Egypt+Persia); influence icons 2 (Alexander, Amasis II); 2 armies + 1 diplomat 1.5.", "by": "referee", "tag": null, "seq": 189}
+{"op": "note", "kind": "mistake", "text": "P2 counted its score as 13.5 with 8 lands; it holds 7. Counting lands among 13 mixed influence cards is error-prone.", "by": "referee", "tag": null, "seq": 190}
+{"op": "note", "kind": "info", "text": "Result: P2 12.5, P1 10.5, P3 9.5. P2 wins.", "by": "referee", "tag": null, "seq": 191}

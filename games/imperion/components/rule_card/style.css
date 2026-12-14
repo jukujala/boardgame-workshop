@@ -1,0 +1,17 @@
+/* Rule cards: roman numeral, title, and a short Markdown body. Text stays
+   inside the 1/8" safe zone of the print target (about 5.2% of the height). */
+
+.number { left: 0; width: 100%; top: 6.5%; height: 6%; font-size: 5cqh; letter-spacing: 0.1em; }
+.title  { left: 8%; width: 84%; top: 12%; height: 7.5%; font-size: 6cqh; font-weight: bold; }
+.rule   { top: 20%; height: 0.8%; }
+
+.body {
+  left: 8%; width: 84%;
+  top: 23%; height: 70.5%;
+  font-size: 4.3cqh;
+  line-height: 1.25;
+  --icon-size: 1.3em;
+}
+.body ul, .body ol { margin: 0; padding-left: 1.1em; }
+.body li { margin-bottom: 0.3em; }
+.body p { margin-bottom: 0.4em; }

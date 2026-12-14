@@ -1,0 +1,435 @@
+"""Exporters: fit the raw card faces to an export target.
+
+A component lists its targets in game.yaml:
+
+    exports:
+      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55, deck_id: ...}
+      print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
+      tts:   {}
+
+Fit rules:
+
+    raw    the raw face as is
+    bleed  re-render the card page with bleed around the face, so backgrounds,
+           lines and art marked as bleeding run past the cut. The face shape
+           must match the trim (within 1%). Text and icons are checked against
+           the target's safe zone.
+    frame  scale the raw face uniformly to fit inside the product image minus
+           margin_px on every side (default: bleed + safe zone), on a frame_color
+           background
+
+Targets:
+
+    tgc       The Game Crafter product images (trim + bleed at 300 DPI), optional upload
+    pdf       print-and-play A4 sheets from the `print` target, with crop marks
+    tts       Tabletop Simulator deck sheets of raw faces
+    rulebook  rules.md to PDF via Typst
+
+Ported from pycards.pdf, tts-utils and tgc-utils.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image
+
+from cardkit.backends import render
+from cardkit.browser import RenderOptions, png_path
+from cardkit.html import BACK_ID
+from cardkit.issues import Issue
+from cardkit.project import Component, Game, GameError
+from cardkit.sizes import INCH, TGC_DPI, TGC_PRODUCTS, mm_to_px
+
+log = logging.getLogger(__name__)
+
+FITS = ("raw", "bleed", "frame")
+SHAPE_TOLERANCE = 0.01
+
+
+def export_dir(game: Game) -> Path:
+    d = game.build_dir / "export"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+@dataclass
+class Target:
+    """One export target of one component, resolved to physical numbers."""
+
+    name: str
+    comp: Component
+    fit: str
+    trim: tuple[float, float]  # mm
+    bleed: float  # mm of the product
+    safe: float  # mm of the product
+    dpi: int
+    conf: dict
+
+    @property
+    def k(self) -> float:
+        """Product mm per face mm."""
+        return self.trim[0] / self.comp.face["width"]
+
+    @property
+    def image_mm(self) -> tuple[float, float]:
+        b = self.bleed if self.fit in ("bleed", "frame") else 0.0
+        return (self.trim[0] + 2 * b, self.trim[1] + 2 * b)
+
+    @property
+    def image_px(self) -> tuple[int, int]:
+        w, h = self.image_mm
+        return (mm_to_px(w, self.dpi), mm_to_px(h, self.dpi))
+
+
+def target(game: Game, comp: Component, name: str, defaults: dict | None = None) -> Target | None:
+    """The component's target `name`, or None if it does not declare one and there is no default."""
+    exports = comp.config.get("exports") or {}
+    if name not in exports and defaults is None:
+        return None
+    conf = {**(defaults or {}), **(exports.get(name) or {})}
+    fit = conf.get("fit", "raw")
+    if fit not in FITS:
+        raise GameError(f"{comp.name}.exports.{name}: fit must be one of {FITS}, got {fit!r}")
+    face = comp.face
+    if "product" in conf:
+        if conf["product"] not in TGC_PRODUCTS:
+            raise GameError(f"{comp.name}.exports.{name}: unknown product {conf['product']!r}; known: {sorted(TGC_PRODUCTS)}")
+        p = TGC_PRODUCTS[conf["product"]]
+        trim, bleed, safe, dpi = p["trim"], p["bleed"], p["safe"], TGC_DPI
+    else:
+        width = float(conf.get("width_mm", face["width"]))
+        trim = (width, width * face["height"] / face["width"])
+        bleed = float(conf.get("bleed_mm", 0 if fit == "raw" else INCH / 8))
+        safe = float(conf.get("safe_mm", INCH / 8))
+        dpi = int(conf.get("dpi", game.dpi))
+    t = Target(name, comp, fit, trim, bleed, safe, dpi, conf)
+    if fit == "bleed":
+        face_ratio = face["width"] / face["height"]
+        trim_ratio = trim[0] / trim[1]
+        if abs(face_ratio / trim_ratio - 1) > SHAPE_TOLERANCE:
+            raise GameError(
+                f"{comp.name}.exports.{name}: fit 'bleed' needs the face shape to match the trim, but the face is "
+                f"{face['px'][0]}x{face['px'][1]} px ({face_ratio:.3f}) and the trim {trim[0]}x{trim[1]} mm "
+                f"({trim_ratio:.3f}). Use fit: frame, or change the face size."
+            )
+    return t
+
+
+def _card_ids(comp: Component, game: Game, with_back: bool = True) -> list[str]:
+    ids = [r["id"] for r in comp.rows]
+    if with_back and png_path(game, comp.name, BACK_ID).exists():
+        ids.append(BACK_ID)
+    return ids
+
+
+def fitted_images(game: Game, t: Target) -> tuple[dict[str, Path], list[Issue]]:
+    """Image of every card (and the back) for this target, by card id."""
+    comp = t.comp
+    ids = _card_ids(comp, game)
+    if t.fit == "raw":
+        return {i: png_path(game, comp.name, i) for i in ids}, []
+    out_dir = export_dir(game) / "_fitted" / t.name
+    if t.fit == "bleed":
+        opts = RenderOptions(
+            bleed=t.bleed / t.k,
+            safe=t.safe / t.k,
+            pixels_per_mm=t.dpi / INCH * t.k,
+            out_dir=out_dir,
+            label=t.name,
+        )
+        result = render(game, [comp.name], opts)
+        paths = {i: png_path(game, comp.name, i, out_dir) for i in ids}
+        for card_id, path in paths.items():
+            _ensure_size(path, t.image_px)
+        return paths, result.issues
+    # frame
+    full = t.image_px
+    margin = t.conf.get("margin_px")
+    margin = int(margin) if margin is not None else mm_to_px(t.bleed + t.safe, t.dpi)
+    inner = (full[0] - 2 * margin, full[1] - 2 * margin)
+    color = t.conf.get("frame_color", "black")
+    paths = {}
+    for card_id in ids:
+        img = Image.open(png_path(game, comp.name, card_id)).convert("RGB")
+        s = min(inner[0] / img.width, inner[1] / img.height)
+        size = (round(img.width * s), round(img.height * s))
+        canvas = Image.new("RGB", full, color)
+        canvas.paste(img.resize(size, Image.LANCZOS), ((full[0] - size[0]) // 2, (full[1] - size[1]) // 2))
+        path = out_dir / comp.name / f"{card_id}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        canvas.save(path)
+        paths[card_id] = path
+    return paths, []
+
+
+def _ensure_size(path: Path, px: tuple[int, int]) -> None:
+    """Chromium can be a pixel off from rounding; make the image exactly the product size."""
+    img = Image.open(path)
+    if img.size != px:
+        img.convert("RGB").resize(px, Image.LANCZOS).save(path)
+
+
+def _copies(comp: Component, paths: dict[str, Path]) -> list[Path]:
+    out = []
+    for row in comp.rows:
+        out += [paths[row["id"]]] * comp.copies(row)
+    return out
+
+
+# ------------------------------------------------------------------ PDF
+
+
+A4 = (210.0, 297.0)
+PAGE_MARGIN = 10.0
+MARK = 4.0  # crop mark length, mm
+
+
+def export_pdf(game: Game, backs: bool = False) -> tuple[list[Path], list[Issue]]:
+    """Print-and-play PDF from each component's `print` target (default: raw face size)."""
+    from playwright.sync_api import sync_playwright
+
+    pages, issues = [], []
+    for comp in game.rendered_components():
+        t = target(game, comp, "print", defaults={"fit": "raw"})
+        paths, found = fitted_images(game, t)
+        issues += found
+        cards = _copies(comp, paths)
+        if not cards:
+            continue
+        cw, ch = t.image_mm
+        cols = int((A4[0] - 2 * PAGE_MARGIN) // cw)
+        rows = int((A4[1] - 2 * PAGE_MARGIN) // ch)
+        if cols < 1 or rows < 1:
+            raise GameError(f"{comp.name} does not fit on A4")
+        per_page = cols * rows
+        x0, y0 = (A4[0] - cols * cw) / 2, (A4[1] - rows * ch) / 2
+        bleed = (cw - t.trim[0]) / 2
+        back_png = paths.get(BACK_ID)
+        for start in range(0, len(cards), per_page):
+            chunk = cards[start : start + per_page]
+            pages.append(_pdf_page(chunk, cols, x0, y0, cw, ch, bleed, mirror=False))
+            if backs and back_png:
+                pages.append(_pdf_page([back_png] * len(chunk), cols, x0, y0, cw, ch, bleed, mirror=True))
+
+    out = export_dir(game) / "print_and_play.pdf"
+    html_path = out.with_suffix(".html")
+    html_path.write_text(
+        "<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
+        "@page { size: A4; margin: 0 } body { margin: 0 }"
+        ".page { position: relative; width: 210mm; height: 297mm; page-break-after: always; overflow: hidden }"
+        ".page img { position: absolute; display: block }"
+        ".mark { position: absolute; background: black }"
+        "</style></head><body>" + "".join(pages) + "</body></html>"
+    )
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(html_path.resolve().as_uri(), wait_until="load")
+        page.pdf(path=str(out), width="210mm", height="297mm", print_background=True)
+        browser.close()
+    return [out], issues
+
+
+def _pdf_page(cards, cols, x0, y0, cw, ch, bleed, mirror) -> str:
+    """Cards keep their bleed; crop marks in the page margin mark the trim."""
+    parts = ['<div class="page">']
+    for i, png in enumerate(cards):
+        r, c = divmod(i, cols)
+        if mirror:  # long-edge duplex: backs mirror left-right
+            c = cols - 1 - c
+        parts.append(
+            f'<img src="{png.resolve().as_uri()}" style="left:{x0 + c * cw}mm; top:{y0 + r * ch}mm; '
+            f'width:{cw}mm; height:{ch}mm">'
+        )
+    used_rows = (len(cards) + cols - 1) // cols
+    used_cols = min(len(cards), cols)
+    xs = sorted({x0 + c * cw + bleed for c in range(used_cols)} | {x0 + (c + 1) * cw - bleed for c in range(used_cols)})
+    ys = sorted({y0 + r * ch + bleed for r in range(used_rows)} | {y0 + (r + 1) * ch - bleed for r in range(used_rows)})
+    if mirror:
+        xs = sorted(A4[0] - x for x in xs)
+    top, bottom = y0, y0 + used_rows * ch
+    left, right = (A4[0] - x0 - used_cols * cw, A4[0] - x0) if mirror else (x0, x0 + used_cols * cw)
+    w = 0.25
+    for x in xs:
+        parts.append(f'<div class="mark" style="left:{x - w / 2}mm; top:{top - MARK - 1}mm; width:{w}mm; height:{MARK}mm"></div>')
+        parts.append(f'<div class="mark" style="left:{x - w / 2}mm; top:{bottom + 1}mm; width:{w}mm; height:{MARK}mm"></div>')
+    for y in ys:
+        parts.append(f'<div class="mark" style="top:{y - w / 2}mm; left:{left - MARK - 1}mm; height:{w}mm; width:{MARK}mm"></div>')
+        parts.append(f'<div class="mark" style="top:{y - w / 2}mm; left:{right + 1}mm; height:{w}mm; width:{MARK}mm"></div>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+# ------------------------------------------------------------------ TTS
+
+TTS_MAX_COLS, TTS_MAX_ROWS = 10, 7
+TTS_MAX_PX = 8192  # downscale only sheets larger than this
+
+
+def tts_grid(slots: int, w: int, h: int) -> tuple[int, int]:
+    """Smallest sheet (by its longer side) with room for `slots` cards, at most 10x7, at least 2x2."""
+    best = None
+    for cols in range(2, TTS_MAX_COLS + 1):
+        rows = max(2, math.ceil(slots / cols))
+        if rows > TTS_MAX_ROWS:
+            continue
+        side = max(cols * w, rows * h)
+        if best is None or (side, cols * rows) < best[0]:
+            best = ((side, cols * rows), (cols, rows))
+    return best[1] if best else (TTS_MAX_COLS, TTS_MAX_ROWS)
+
+
+def export_tts(game: Game) -> tuple[list[Path], list[Issue]]:
+    """Deck sheets for Tabletop Simulator's Custom Deck, from the raw faces.
+
+    Each sheet holds up to 69 cards and is sized to the card count, so cards
+    keep their full resolution. The last slot is the hidden-card image (the
+    back). In TTS: Objects > Components > Custom > Deck; face = a sheet, back =
+    the back image, width and height and number from decks.json.
+    """
+    out_dir = export_dir(game) / "tts"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written, summary = [], {}
+    for comp in game.rendered_components():
+        t = target(game, comp, "tts", defaults={"fit": "raw"})
+        paths, _ = fitted_images(game, t)
+        cards = _copies(comp, paths)
+        if not cards:
+            continue
+        imgs = {p: Image.open(p).convert("RGB") for p in set(cards)}
+        w, h = next(iter(imgs.values())).size
+        back_img = Image.open(paths[BACK_ID]).convert("RGB") if BACK_ID in paths else Image.new("RGB", (w, h), "grey")
+        per_sheet = TTS_MAX_COLS * TTS_MAX_ROWS - 1
+        sheets = []
+        for n, start in enumerate(range(0, len(cards), per_sheet)):
+            chunk = cards[start : start + per_sheet]
+            cols, rows = tts_grid(len(chunk) + 1, w, h)
+            sheet = Image.new("RGB", (cols * w, rows * h), "black")
+            for i in range(cols * rows):
+                img = imgs[chunk[i]] if i < len(chunk) else back_img
+                sheet.paste(img.resize((w, h)) if img.size != (w, h) else img, ((i % cols) * w, (i // cols) * h))
+            scale = min(1.0, TTS_MAX_PX / max(sheet.size))
+            if scale < 1:
+                sheet = sheet.resize((int(sheet.width * scale), int(sheet.height * scale)), Image.LANCZOS)
+            path = out_dir / f"{comp.name}_sheet{n + 1}.png"
+            sheet.save(path)
+            written.append(path)
+            sheets.append({"file": path.name, "cards": len(chunk), "width": cols, "height": rows})
+        back_path = out_dir / f"{comp.name}_back.png"
+        back_img.save(back_path)
+        written.append(back_path)
+        summary[comp.name] = {"sheets": sheets, "back": back_path.name}
+    (out_dir / "decks.json").write_text(json.dumps(summary, indent=2))
+    return written, []
+
+
+# ------------------------------------------------------------------ TGC
+
+TGC_API = "https://www.thegamecrafter.com/api"
+
+
+def export_tgc(game: Game, upload: bool = False, secrets: str | None = None) -> tuple[list[Path], list[Issue]]:
+    """Images at The Game Crafter's product size, for components with an exports.tgc target.
+
+    With upload=True, each face is uploaded to the component's deck_id with its
+    count as the quantity, and the back image is set as the deck's back.
+    """
+    out_root = export_dir(game) / "tgc"
+    written, issues, plan = [], [], []
+    for comp in game.rendered_components():
+        t = target(game, comp, "tgc")
+        if t is None:
+            continue
+        if "product" not in t.conf:
+            raise GameError(f"{comp.name}.exports.tgc: needs a product, one of {sorted(TGC_PRODUCTS)}")
+        paths, found = fitted_images(game, t)
+        issues += found
+        out_dir = out_root / comp.name
+        out_dir.mkdir(parents=True, exist_ok=True)
+        copies = {r["id"]: comp.copies(r) for r in comp.rows}
+        faces, back = [], None
+        for card_id, src in paths.items():
+            img = Image.open(src).convert("RGB")
+            if img.size != t.image_px:
+                img = img.resize(t.image_px, Image.LANCZOS)
+            path = out_dir / f"{card_id}.png"
+            img.save(path)
+            written.append(path)
+            if card_id == BACK_ID:
+                back = path
+            else:
+                faces.append((path, copies[card_id]))
+        plan.append((comp, t.conf.get("deck_id"), faces, back))
+    if upload:
+        tgc_upload(plan, secrets)
+    return written, issues
+
+
+def tgc_upload(plan, secrets_path: str | None, http=None) -> None:
+    """Upload faces and backs to existing TGC decks.
+
+    plan: [(component, deck_id, [(face png, quantity)], back png or None)].
+    http: the requests module, or a stand-in for tests.
+    """
+    if http is None:
+        import requests as http
+
+    if not secrets_path:
+        raise GameError("--secrets is required for --upload: JSON with api_key_id, username, password")
+    secrets = json.loads(Path(secrets_path).read_text())
+    r = http.post(f"{TGC_API}/session", params={k: secrets[k] for k in ("api_key_id", "username", "password")}, timeout=60)
+    r.raise_for_status()
+    session = r.json()["result"]
+    sid = session["id"]
+    r = http.get(f"{TGC_API}/user/{session['user_id']}", params={"session_id": sid}, timeout=60)
+    r.raise_for_status()
+    folder_id = r.json()["result"]["root_folder_id"]
+
+    def upload_file(path: Path) -> str:
+        with path.open("rb") as f:
+            r = http.post(
+                f"{TGC_API}/file",
+                params={"name": path.name, "folder_id": folder_id, "session_id": sid},
+                files={"file": f},
+                timeout=120,
+            )
+        r.raise_for_status()
+        return r.json()["result"]["id"]
+
+    for comp, deck_id, faces, back in plan:
+        if not deck_id:
+            log.warning("%s: no exports.tgc.deck_id in game.yaml, skipping upload", comp.name)
+            continue
+        if back:
+            back_id = upload_file(back)
+            r = http.put(f"{TGC_API}/deck/{deck_id}", params={"session_id": sid, "back_id": back_id}, timeout=60)
+            r.raise_for_status()
+            print(f"uploaded {comp.name} back")
+        for path, qty in faces:
+            file_id = upload_file(path)
+            r = http.post(
+                f"{TGC_API}/card",
+                params={"session_id": sid, "name": f"{comp.name}_{path.stem}", "deck_id": deck_id,
+                        "quantity": qty, "face_id": file_id},
+                timeout=60,
+            )
+            r.raise_for_status()
+            print(f"uploaded {comp.name}/{path.name} x{qty}")
+            time.sleep(1.0)
+
+
+# ------------------------------------------------------------------ rulebook
+
+
+def export_rulebook(game: Game) -> tuple[list[Path], list[Issue]]:
+    from cardkit.rules import build_rulebook
+
+    out = export_dir(game) / "rulebook.pdf"
+    warnings = build_rulebook(game, out)
+    return [out], [Issue("warning", w) for w in warnings]

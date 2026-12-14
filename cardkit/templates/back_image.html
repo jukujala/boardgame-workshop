@@ -1,0 +1,6 @@
+{#- Default card back: the component's 'back' asset, covering the bleed. -#}
+{% extends "card.html" %}
+{% block classes %}back{% endblock %}
+{% block face %}
+<img class="full-bleed" src="{{ asset(back_asset) }}" alt="back">
+{% endblock %}

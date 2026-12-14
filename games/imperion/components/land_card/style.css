@@ -1,0 +1,56 @@
+/* The city and empire share the flavour text’s left edge. */
+.land-heading {
+  left: 7%; top: 0; width: 72%; height: 16.18%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45cqh;
+  line-height: 1;
+}
+.empire-label {
+  font-size: 2.8cqh;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.city-name { font-size: 8.5cqh; }
+
+/* Influence star: left 0.835, centre y 0.0825, 118 px. */
+.point { left: 83.5%; top: 8.25%; line-height: 0; }
+.point .icon { height: 13.11cqh; margin: 0; vertical-align: top; }
+
+/* Lines: centre y 0.174 and 0.7985, 22 px thick, full width. */
+.top-rule    { top: 16.18%; height: 2.44%; }
+.bottom-rule { top: 78.63%; height: 2.44%; }
+
+/* Centre the description between the divider and the illustration. */
+.flavor {
+  left: 7%; width: 86%;
+  top: 18.62%; height: 22.38%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 4.1cqh;
+  font-style: italic;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+/* Art: top 0.41, full width, 2662x1024 images. Runs into the bleed. */
+.art {
+  left: calc(-1 * var(--bleed)); width: calc(100% + 2 * var(--bleed));
+  top: 41%; height: 38.44%;
+}
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Scoring: centre (0.5, 0.906), 75 px text, 118 px icons with 2 px after
+   each. Pillow centred icons on the text's ink box: 0.4455em above the
+   baseline. */
+.scoring {
+  left: 50%; top: 90.6%;
+  font-size: 8.33cqh;
+  --icon-size: 13.11cqh;
+  --icon-mid: 0.4455em;
+}
+.scoring .icon { margin: 0 0.22cqh 0 0; }
+/* Repeated influence stars (e.g. two points) get a small gap between them. */
+.scoring .icon-influence + .icon-influence { margin-left: 1.5cqh; }

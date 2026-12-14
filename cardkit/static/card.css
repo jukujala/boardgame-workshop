@@ -1,0 +1,87 @@
+/* cardkit base styles. Loaded first, then assets.css, the game's theme.css and
+   the component's style.css, so later files can override anything here. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Bleed and safe zone are 0 for the raw card face. Exports that print with
+   bleed set them through the page URL (?bleed=3mm&safe=3mm); see card.js. */
+:root { --bleed: 0mm; --safe: 0mm; }
+
+html, body { margin: 0; padding: 0; background: transparent; }
+
+/* The rendered area: the face plus bleed on every side. */
+.card {
+  position: relative;
+  width: calc(var(--face-w) + 2 * var(--bleed));
+  height: calc(var(--face-h) + 2 * var(--bleed));
+  overflow: hidden;
+  background: white;
+  --icon-size: 1.25em;
+}
+
+/* The card face. Children position in % of it.
+   cqw/cqh units are also relative to it: 10cqh = 10% of face height. */
+.face {
+  position: absolute;
+  left: var(--bleed);
+  top: var(--bleed);
+  width: var(--face-w);
+  height: var(--face-h);
+  container-type: size;
+}
+
+/* A layer is a box positioned in its parent with left/top/width/height in %.
+   Its own children position relative to the layer. */
+.layer { position: absolute; }
+
+/* Position by a point instead of a box: left/top give the point.
+   .at-center: the point is the centre (as the old Pillow renderer placed text).
+   .at-left:   the point is the middle of the left edge. */
+.at-center { transform: translate(-50%, -50%); white-space: nowrap; }
+.at-left   { transform: translate(0, -50%); white-space: nowrap; }
+
+/* Elements meant to run past the face edge into the bleed: backgrounds,
+   divider lines, full-width art. Mark them .full-bleed or .bleeds; anything
+   else cut by the face edge is a check error. */
+.full-bleed {
+  position: absolute;
+  left: calc(-1 * var(--bleed));
+  top: calc(-1 * var(--bleed));
+  width: calc(100% + 2 * var(--bleed));
+  height: calc(100% + 2 * var(--bleed));
+  object-fit: cover;
+}
+.card > .full-bleed { left: 0; top: 0; width: 100%; height: 100%; }
+.bleeds { /* marker class: allowed to extend past the face edge */ }
+
+/* Flex helpers for centring content inside a layer. */
+.center { display: flex; align-items: center; justify-content: center; text-align: center; }
+.middle { display: flex; flex-direction: column; justify-content: center; }
+
+/* Text boxes. .text is checked for overflow at build time. .fit also shrinks
+   its font until the text fits (down to --fit-min, default 60%). */
+.text, .fit { overflow: hidden; }
+.text p, .fit p { margin: 0 0 0.35em 0; }
+.text p:last-child, .fit p:last-child { margin-bottom: 0; }
+
+/* Inline assets in text: {farmer} becomes <img class="icon icon-farmer">.
+   Height is --icon-size times the asset's scale (assets.yaml). The icon's
+   centre sits --icon-mid above the text baseline: 0.35em is the middle of
+   capital letters. */
+.icon {
+  --s: 1;
+  height: calc(var(--icon-size) * var(--s));
+  width: auto;
+  vertical-align: calc(var(--icon-mid, 0.35em) - var(--icon-size) * var(--s) / 2);
+  margin: 0 0.05em;
+}
+.nobr { white-space: nowrap; }
+
+/* Guides, shown only in preview. */
+.guides { display: none; position: absolute; inset: 0; pointer-events: none; }
+.show-guides .guides { display: block; }
+.trim-line, .safe-line { position: absolute; border: 1px dashed; }
+.trim-line { inset: var(--bleed); border-color: rgba(255, 0, 0, 0.8); }
+.safe-line { inset: calc(var(--bleed) + var(--safe)); border-color: rgba(0, 120, 255, 0.8); }
+.show-guides [data-overflow], .show-guides [data-clipped] { outline: 2px solid red; outline-offset: -1px; }
+.show-guides [data-unsafe] { outline: 2px dashed orange; outline-offset: -1px; }

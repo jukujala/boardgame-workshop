@@ -1,0 +1,150 @@
+# Written by `cardkit art pick`: how each generated asset was made.
+# prompt_hash is of the assembled prompt without the note; `cardkit info` lists
+# assets whose prompt (style, description, card fields) changed. Assets not listed are hand-made.
+land_alexandria:
+  candidate: '2'
+  file: art/land_alexandria.webp
+  generated: '2026-12-11T19:25:55+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:32:29+02:00'
+  prompt_hash: 6f239d723b375527
+land_amarna:
+  candidate: '3'
+  file: art/land_amarna.webp
+  generated: '2026-12-11T19:38:46+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:39:57+02:00'
+  prompt_hash: 291bbf8acdcd6184
+land_athens:
+  candidate: '2'
+  file: art/land_athens.webp
+  generated: '2026-12-11T19:26:59+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:32:38+02:00'
+  prompt_hash: 074d1a1ea0b6e173
+land_babylon:
+  candidate: '3'
+  file: art/land_babylon.webp
+  generated: '2026-12-11T19:43:32+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:49+02:00'
+  prompt_hash: d3467dcd9fbf4856
+land_corinth:
+  candidate: '3'
+  file: art/land_corinth.webp
+  generated: '2026-12-11T19:48:40+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:52:08+02:00'
+  prompt_hash: d91ef8c4712de0b7
+land_crete:
+  candidate: '2'
+  file: art/land_crete.webp
+  generated: '2026-12-11T19:26:59+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:32:38+02:00'
+  prompt_hash: 1b4aabf3a61d0bab
+land_elephantine:
+  candidate: '3'
+  file: art/land_elephantine.webp
+  generated: '2026-12-11T19:38:45+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:39:56+02:00'
+  prompt_hash: 0acb2602fc8e2ab3
+land_heliopolis:
+  candidate: '3'
+  file: art/land_heliopolis.webp
+  generated: '2026-12-11T19:38:45+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:39:55+02:00'
+  prompt_hash: 5b661e973e216a46
+land_ionia:
+  candidate: '3'
+  file: art/land_ionia.webp
+  generated: '2026-12-11T19:48:38+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:52:07+02:00'
+  prompt_hash: f6feaf41d9fd70b8
+land_macedonia:
+  candidate: '2'
+  file: art/land_macedonia.webp
+  generated: '2026-12-11T19:27:21+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:32:40+02:00'
+  prompt_hash: 22d9078486de9cf4
+land_memphis:
+  candidate: '3'
+  file: art/land_memphis.webp
+  generated: '2026-12-11T19:38:45+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:39:55+02:00'
+  prompt_hash: c8cab63e80ea2378
+land_nineveh:
+  candidate: '3'
+  file: art/land_nineveh.webp
+  generated: '2026-12-11T19:43:32+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:48+02:00'
+  prompt_hash: 018b697a5fa31029
+land_pasargadae:
+  candidate: '3'
+  file: art/land_pasargadae.webp
+  generated: '2026-12-11T19:43:27+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:50+02:00'
+  prompt_hash: 88f10c9f751e9826
+land_persepolis:
+  candidate: '3'
+  file: art/land_persepolis.webp
+  generated: '2026-12-11T19:43:33+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:50+02:00'
+  prompt_hash: 9df6c2721112ffc2
+land_phoenicia:
+  candidate: '3'
+  file: art/land_phoenicia.webp
+  generated: '2026-12-11T19:43:34+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:47+02:00'
+  prompt_hash: 28bf7a30b0949e70
+land_rhodes:
+  candidate: '2'
+  file: art/land_rhodes.webp
+  generated: '2026-12-11T19:27:23+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:32:40+02:00'
+  prompt_hash: 7a3f14812db7bc64
+land_sais:
+  candidate: '3'
+  file: art/land_sais.webp
+  generated: '2026-12-11T19:38:50+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:39:57+02:00'
+  prompt_hash: 57bf539b02160096
+land_sardis:
+  candidate: '3'
+  file: art/land_sardis.webp
+  generated: '2026-12-11T19:43:37+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:49+02:00'
+  prompt_hash: 48e9309dfed1ff57
+land_sparta:
+  candidate: '2'
+  file: art/land_sparta.webp
+  generated: '2026-12-11T19:26:53+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:32:37+02:00'
+  prompt_hash: 0120aa9fcc852102
+land_susa:
+  candidate: '3'
+  file: art/land_susa.webp
+  generated: '2026-12-11T19:43:30+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:45:47+02:00'
+  prompt_hash: 4b205813473878c4
+land_thebes:
+  candidate: '3'
+  file: art/land_thebes.webp
+  generated: '2026-12-11T19:38:44+02:00'
+  model: gpt-image-2.6-sunburst
+  picked: '2026-12-11T19:39:56+02:00'
+  prompt_hash: e76cf789dc5bd3e4

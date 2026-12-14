@@ -1,0 +1,24 @@
+# Image models cardkit can call. Adding a model is one line.
+#
+#   backend:     openai | openrouter
+#   id:          the provider's model id
+#   sizing:      custom - any WxH in multiples of 16 within max_ratio and max_pixels (OpenAI)
+#                aspects - one of `aspects` at a `resolution` tier (Nano Banana)
+#   tiers:       resolution tiers, smallest first; a tier is about (tier px)^2 pixels
+#   max_refs:    reference images per request
+#   n_max:       images per request; more are requested one call at a time
+#   transparent: true if background: transparent is supported
+#   quality:     default quality (OpenAI: low | medium | high | xhigh | max); left out, the
+#                provider chooses, and may choose an expensive one
+#   price:       USD per million tokens, for providers that return tokens but no cost
+#                (OpenAI). OpenRouter returns the cost of each request itself.
+#
+# Checked 2026-12-11 against the provider docs (OpenAI prices from sites quoting its pricing page); confirm live before relying on
+# limits that matter (OpenRouter: GET /api/v1/images/models).
+
+default: gpt-image-2.6-sunburst
+
+models:
+  gpt-image-2.6-sunburst: {backend: openai, id: gpt-image-2.6-sunburst, sizing: custom, tiers: [1K, 2K, 4K], max_ratio: 3, min_pixels: 655360, max_pixels: 8294400, max_edge: 3840, max_refs: 16, n_max: 10, transparent: true, quality: high, price: {text_in: 5, image_in: 8, image_out: 30}}
+  gpt-image-2.6-flare:    {backend: openai, id: gpt-image-2.6-flare,    sizing: custom, tiers: [1K, 2K, 4K], max_ratio: 3, min_pixels: 655360, max_pixels: 8294400, max_edge: 3840, max_refs: 16, n_max: 10, transparent: true, quality: high, price: {text_in: 5, image_in: 8, image_out: 30}}
+  nano-banana-3:          {backend: openrouter, id: google/gemini-nano-banana-3, sizing: aspects, tiers: [1K, 2K, 4K, 8K], aspects: ["1:8", "1:4", "9:16", "2:3", "3:4", "4:5", "1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:1", "8:1"], max_refs: 14, n_max: 1, transparent: true}

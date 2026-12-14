@@ -1,0 +1,75 @@
+# Imperion: Rise to Power. The manifest: every component in the box.
+# Source of truth for the rules is rules.md; for card stats, the CSVs in data/.
+#
+# face:    the card image edge to edge, in px at render.dpi. Layout is in % of it.
+# columns: types of the CSV columns (text, int, float, bool, enum, asset).
+# exports: how the face is used for each target. fit is one of
+#          raw   - the face as is
+#          bleed - re-render with bleed around the face (face shape must match the trim)
+#          frame - scale the face uniformly onto a border of frame_color
+title: "Imperion: Rise to Power"
+players: 2-4
+playtime: 15-30 min
+rules: rules.md
+theme: theme.css
+script: theme.js        # Pillow-style text centring (.ink), to match the original cards
+assets: assets/assets.yaml
+render:
+  dpi: 300
+
+components:
+  population_card:
+    description: The main deck. Played face up to bid, then won into influence.
+    data: data/population_cards.csv
+    face: {width: 600, height: 825}
+    back: population_back
+    columns:
+      name:       {type: text, required: true}
+      empire:     {type: enum, values: [Egypt, Greece, Persia, Neutral], required: true}
+      power:      {type: int, required: true}
+      population: {type: asset, required: true}
+      bonus:      {type: asset}
+      flavor:     {type: text}
+    exports:
+      # As the original prints: the face scaled onto a black border 55 px wide.
+      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55,
+              deck_id: B6C5065E-3119-11EC-9B09-CEA3BE85CC60}
+      print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
+      tts:   {}
+
+  land_card:
+    description: Square land cards, shuffled into three face-up piles by empire.
+    data: data/land_cards.csv
+    face: {width: 900, height: 900}
+    back: land_back
+    columns:
+      count:   {type: int}
+      empire:  {type: enum, values: [Egypt, Greece, Persia], required: true}
+      city:    {type: text, required: true}
+      scoring: {type: text, required: true}
+      flavor:  {type: text}
+      art:     {type: asset, required: true}
+    exports:
+      tgc:   {product: large_square, fit: frame, frame_color: black, margin_px: 55,
+              deck_id: B892253E-3119-11EC-891E-A4B957AF5381}
+      print: {width_mm: 69.85, fit: bleed, bleed_mm: 3}
+      tts:   {}
+
+  rule_card:
+    description: Quick-reference rule cards I to VII, generated from rules.md.
+    data: rules.md        # the ```rule-card blocks
+    face: {width: 600, height: 825}
+    exports:
+      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55}
+      print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
+      tts:   {}
+
+  # Not rendered: listed so the box has a complete bill of materials.
+  army_token:
+    kind: token
+    description: Black wooden cube. 5 per player at setup.
+    quantity: 20
+  diplomat_token:
+    kind: token
+    description: Yellow wooden cube. 2 per player at setup (1 in a two-player game).
+    quantity: 8

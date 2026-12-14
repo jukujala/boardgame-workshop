@@ -1,0 +1,21 @@
+/* Imperion theme: values shared by every component. */
+
+.card {
+  font-family: "Tinos", serif;
+  background: var(--empire, white);
+  color: var(--ink, black);
+}
+
+/* Weathered fresco */
+.empire-persia  { --empire: #8DB2A8; --ink: black; }
+.empire-greece  { --empire: #87574F; --ink: white; }
+.empire-egypt   { --empire: #D7B97E; --ink: black; }
+.empire-neutral { --empire: #DAD5CB; --ink: black; }
+
+/* A full-width divider line that runs into the bleed (use with class bleeds).
+   Set top: in the component. */
+.rule {
+  left: calc(-1 * var(--bleed));
+  width: calc(100% + 2 * var(--bleed));
+  background: var(--ink, black);
+}

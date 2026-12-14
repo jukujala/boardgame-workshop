@@ -1,0 +1,162 @@
+# Asset registry for Imperion. Every image the cards use, by id.
+# Card text refers to an asset as {id}. Paths are relative to this folder.
+#
+#   kind:        icon | art | back
+#   description: what the image shows. Doubles as the prompt for AI image
+#                generation later, so describe the image, not its use.
+#   aspect:      force width/height when used inline (the original prototype
+#                stretched population symbols to a tall card shape)
+#   scale:       inline height relative to --icon-size. The original sizes in
+#                px were: icons 118, population symbols 86x120, cubes 82,
+#                arrow 120x74; with --icon-size = 118 px these scales match.
+#
+# An asset without a file (or whose file does not exist yet) is a placeholder:
+# it renders as a labelled box, so cards can be designed before the art exists.
+
+fonts:
+  - {family: Tinos, file: fonts/Tinos-Regular.ttf}
+  - {family: Tinos, file: fonts/Tinos-Bold.ttf, weight: bold}
+  - {family: Tinos, file: fonts/Tinos-Italic.ttf, style: italic}
+  - {family: Tinos, file: fonts/Tinos-BoldItalic.ttf, weight: bold, style: italic}
+
+assets:
+  # Population symbols
+  farmer:
+    kind: icon
+    file: icons/farmer.png
+    description: White ear of wheat on a black rounded square.
+    aspect: 0.717
+    scale: 1.017
+  artisan:
+    kind: icon
+    file: icons/artisan.webp
+    description: Black-figure amphora on a cream rounded square.
+    aspect: 0.717
+    scale: 1.017
+  soldier:
+    kind: icon
+    file: icons/soldier.png
+    description: Hoplite with spear and round shield, black ink on cream.
+    aspect: 0.717
+    scale: 1.017
+  noble:
+    kind: icon
+    file: icons/noble.png
+    description: Simple outlined crown on a white rounded square.
+    aspect: 0.717
+    scale: 1.017
+  same_symbol:
+    kind: icon
+    file: icons/same_symbol.png
+    description: Black equals sign on a white rounded square with a thick black outline, in the style of the noble symbol.
+    aspect: 0.717
+    scale: 1.017
+
+  # Empire population symbols ("a population card of this empire")
+  egypt_pop:
+    kind: icon
+    file: icons/egypt_pop.png
+    description: Black population card outline on Egypt sandstone.
+    aspect: 0.717
+    scale: 1.017
+  greek_pop:
+    kind: icon
+    file: icons/greek_pop.png
+    description: Black population card outline on Greece terracotta.
+    aspect: 0.717
+    scale: 1.017
+  persia_pop:
+    kind: icon
+    file: icons/persia_pop.png
+    description: Black population card outline on Persia sea-glass green.
+    aspect: 0.717
+    scale: 1.017
+  any_pop:
+    kind: icon
+    file: icons/any_pop.png
+    description: Black population card outline on neutral warm gray.
+    aspect: 0.717
+    scale: 1.017
+  pop_card:
+    kind: icon
+    file: icons/pop_card.png
+    description: Generic population card silhouette.
+    aspect: 0.717
+    scale: 1.017
+
+  # Land symbols
+  egypt_land:
+    kind: icon
+    file: icons/egypt_land.webp
+    description: Square land tile in Egypt yellow.
+  greek_land:
+    kind: icon
+    file: icons/greek_land.webp
+    description: Square land tile in Greece red-brown.
+  persian_land:
+    kind: icon
+    file: icons/persia_land.webp
+    description: Square land tile in Persia teal.
+  land_card:
+    kind: icon
+    file: icons/land_card.png
+    description: Generic square land card silhouette.
+
+  # Tokens and scoring
+  influence:
+    kind: icon
+    file: icons/influence.png
+    description: Silver five-pointed star on a dark grey square. One influence point.
+  army:
+    kind: icon
+    file: icons/army.png
+    description: Black wooden cube, isometric view.
+    scale: 0.695
+    aspect: 1
+  diplomat:
+    kind: icon
+    file: icons/diplomat.png
+    description: Yellow wooden cube, isometric view.
+    scale: 0.695
+    aspect: 1
+  arrow:
+    kind: icon
+    file: icons/arrow.png
+    description: Bold black right arrow.
+    scale: 0.627
+    aspect: 1.62
+
+  # Card backs
+  population_back:
+    kind: back
+    file: backs/population_back.png
+    description: Greek key border and geometric patterns in brown and cream, with the four population symbols in the corners.
+  land_back:
+    kind: back
+    file: backs/land_back.png
+    description: Square card back for land cards.
+
+  # Land card art. The subject is the card itself (city, empire, flavor in
+  # land_cards.csv) and the style is in style.md. A description only where the
+  # flavor text alone gave look-alike images: it names what to show.
+  land_alexandria:  {kind: art, file: art/land_alexandria.webp}
+  land_sais:        {kind: art, file: art/land_sais.webp, description: "A sacred lake beside the temple of Neith, an avenue of human-headed sphinxes, banners with crossed arrows, in the green Nile delta."}
+  land_heliopolis:  {kind: art, file: art/land_heliopolis.webp, description: "Tall granite obelisks with gilded tips before the sun temple of Ra, on a flat plain."}
+  land_elephantine: {kind: art, file: art/land_elephantine.webp, description: "Rounded black granite boulders in the rapids of the First Cataract, a fortified island with the temple of Khnum and stairs down to the river."}
+  land_memphis:     {kind: art, file: art/land_memphis.webp, description: "The step pyramid of Djoser on the desert ridge above a city of white walls, a colossal statue of Ramesses II by the temple of Ptah."}
+  land_amarna:      {kind: art, file: art/land_amarna.webp, description: "An open-air sun temple with rows of offering altars under the Aten sun disc, whose rays end in small hands; white houses in a half-circle of desert cliffs."}
+  land_thebes:      {kind: art, file: art/land_thebes.webp, description: "An avenue of ram-headed sphinxes leading to the great pylons and columns of Karnak, the cliffs of the west bank beyond the Nile."}
+  land_susa:        {kind: art, file: art/land_susa.webp, description: "The columned hall of Darius with double-bull capitals, walls of glazed blue and yellow bricks showing a row of royal archers, on a mound below the Zagros mountains."}
+  land_phoenicia:   {kind: art, file: art/land_phoenicia.webp, description: "The walled island city of Tyre, ships with horse-head prows in its harbour, vats of purple dye and cloth drying on the shore."}
+  land_nineveh:     {kind: art, file: art/land_nineveh.webp, description: "Giant human-headed winged bulls guarding the palace gate, carved stone reliefs along the walls, the great city walls by the Tigris."}
+  land_sardis:      {kind: art, file: art/land_sardis.webp, description: "A citadel on a steep crumbling cliff, gold being washed from the Pactolus river, the great burial mounds of the Lydian kings on the plain."}
+  land_babylon:     {kind: art, file: art/land_babylon.webp, description: "The blue-glazed Ishtar Gate with golden dragons and bulls, the great stepped ziggurat beyond, terraced gardens by the Euphrates."}
+  land_pasargadae:  {kind: art, file: art/land_pasargadae.webp, description: "The stepped stone tomb of Cyrus on a high plain, a Persian garden with straight stone water channels and cypress rows."}
+  land_persepolis:  {kind: art, file: art/land_persepolis.webp, description: "A grand double staircase carved with lines of tribute bearers, columned palaces on a stone terrace against the mountain."}
+  land_sparta:      {kind: art, file: art/land_sparta.webp}
+  land_athens:      {kind: art, file: art/land_athens.webp}
+  land_crete:       {kind: art, file: art/land_crete.webp}
+  land_ionia:       {kind: art, file: art/land_ionia.webp, description: "A harbour city laid out in a grid on a peninsula, marble lions guarding the harbour mouth, the huge temple of Apollo at Didyma on the hills beyond."}
+  land_corinth:     {kind: art, file: art/land_corinth.webp, description: "Ships hauled on wheeled carts along a stone road across the Isthmus, the archaic temple of Apollo with stout Doric columns, the towering rock of Acrocorinth behind."}
+  land_macedonia:   {kind: art, file: art/land_macedonia.webp}
+  land_rhodes:      {kind: art, file: art/land_rhodes.webp}

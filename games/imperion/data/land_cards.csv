@@ -1,0 +1,22 @@
+id,count,empire,city,scoring,flavor,art
+1,1,Egypt,Alexandria,{farmer}{arrow} ½ {influence},Alexandria was a major Mediterranean port city of Egypt. Home to the Lighthouse and the Library.,land_alexandria
+2,1,Egypt,Sais,{egypt_pop}{egypt_pop}{arrow}{influence},"Sais was an ancient city located in the Western Nile Delta. Home to the grave of Osiris, the god of the afterlife, and the temple of Neith.",land_sais
+3,1,Egypt,Heliopolis,{any_pop}{any_pop}{any_pop}{arrow}{influence},"Heliopolis was known for the temple of Ra, the sun god. It was a major center of religious worship and learning, attracting devotees from far and wide.",land_heliopolis
+4,1,Egypt,Elephantine,{farmer}{artisan}{arrow}{influence},"The island of Elephantine was a strategic fortress, on the Nile at the border between Egypt and Nubia.",land_elephantine
+5,1,Egypt,Memphis,{greek_pop}{egypt_pop}{persia_pop}{arrow}{influence},"Memphis was the capital of Egypt during Old Kingdom and a center of worship for Ptah, the god of creation and art.",land_memphis
+6,1,Egypt,Amarna,{same_symbol}{same_symbol}{same_symbol}{arrow}{influence},"Amarna was founded by Pharaoh Akhenaten as the new capital of Egypt, dedicated to the worship of Aten, the sun god. After his death the city was abandoned and eventually forgotten.",land_amarna
+7,1,Egypt,Thebes,{farmer}{noble}{arrow}{influence},Thebes was located along the Nile far from the Mediterranean. It was a religious and political center with temples and great necropolis.,land_thebes
+8,1,Persia,Susa,{artisan}{soldier}{arrow}{influence},"Susa was in the lower Zagros Mountains, east of the Tigris River. It was the capital of the Achaemenid Empire, with the great palace of Darius.",land_susa
+9,1,Persia,Phoenicia,{artisan}{arrow} ½ {influence},Phoenicia was an ancient maritime power consisting of many city-states like Tyre. Society centered on commerce and seafaring.,land_phoenicia
+10,1,Persia,Nineveh,{persia_pop}{persia_pop}{arrow}{influence},Nineveh was an ancient Assyrian city and the largest city in the world for decades. The first location outside of Anatolia to smelt copper.,land_nineveh
+11,1,Persia,Sardis,{same_symbol}{same_symbol}{same_symbol}{arrow}{influence},"Sardis was the capital of the ancient kingdom of Lydia. Advanced in the industrial arts like dyeing woolen carpets, and the inventor of currency.",land_sardis
+12,1,Persia,Babylon,{noble}{arrow} ½ {influence},Babylon was built along both banks of the Euphrates river. Famous for the Hanging Gardens.,land_babylon
+13,1,Persia,Pasargadae,{greek_pop}{egypt_pop}{persia_pop}{arrow}{influence},Pasargadae was the capital of the Achaemenid Empire under King Cyrus the Great. It was here that he built his tomb.,land_pasargadae
+14,1,Persia,Persepolis,{any_pop}{any_pop}{any_pop}{arrow}{influence},"Persepolis was the ceremonial capital of the Achaemenid Empire, built near Zagros mountains. Filled with palaces and grand entrances.",land_persepolis
+15,1,Greece,Sparta,{soldier}{arrow} ½ {influence},Sparta was a dominant military land-power and city state. Sparta focused all social institutions on military training and physical development.,land_sparta
+16,1,Greece,Athens,{greek_pop}{greek_pop}{arrow}{influence},"Athens was a major urban centre, known for the arts, learning, philosophy, as the cradle of Western Civilization, and the birthplace of democracy.",land_athens
+17,1,Greece,Crete,{greek_pop}{egypt_pop}{persia_pop}{arrow}{influence},"Classical Crete lived in relative peace, with laws of a balance between aristocratic power and civil rights.",land_crete
+18,1,Greece,Ionia,{same_symbol}{same_symbol}{same_symbol}{arrow}{influence},"Ionia was an ancient region on the western coast of Anatolia, with cities like Miletus an important center of commerce.",land_ionia
+19,1,Greece,Corinth,{farmer}{soldier}{artisan}{arrow}{influence}{influence},"Corinth was one of largest cities in Greece, often ruled by tyrants, and famous for pottery and temple of Aphrodite.",land_corinth
+20,1,Greece,Macedonia,{soldier}{noble}{arrow}{influence},"Macedonia was a kingdom which united Greece through conquest and diplomacy, and created the Hellenistic world reaching up to river Indus.",land_macedonia
+21,1,Greece,Rhodes,{any_pop}{any_pop}{any_pop}{arrow}{influence},"Rhodes was a Greek island with strong ties to Egypt. It was home to a Dorian population, known for their seafaring and trade. Rhodes was a cultural crossroads.",land_rhodes

@@ -1,0 +1,21 @@
+.face { --band-height: 19%; }
+
+.name {
+  left: 50%; top: calc(var(--band-height) / 2); width: 92%;
+  font-size: 7.1cqh;
+  text-align: center;
+}
+
+.rule { height: 1.82%; }
+.top-rule { top: var(--band-height); }
+.bottom-rule { bottom: var(--band-height); }
+
+.power { left: 50%; top: 50%; font-size: 32cqh; }
+
+.symbols {
+  left: 5%; top: calc(100% - var(--band-height) / 2);
+  display: flex; align-items: center;
+  font-size: 6.06cqh; gap: 0.25em;
+  --icon-size: 14.3cqh;
+}
+.symbols .icon { margin: 0; }

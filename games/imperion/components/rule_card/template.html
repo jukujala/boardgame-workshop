@@ -1,0 +1,8 @@
+{% extends "card.html" %}
+{% block classes %}empire-neutral{% endblock %}
+{% block face %}
+<div class="layer number center">{{ card.id }}</div>
+<div class="layer title center fit">{{ card.title }}</div>
+<div class="layer rule bleeds"></div>
+<div class="layer body fit">{{ md(card.body) }}</div>
+{% endblock %}

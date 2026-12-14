@@ -1,0 +1,21 @@
+build/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*secrets*.json
+.DS_Store
+
+# Secrets and generated art candidates (cardkit art)
+.env
+work/art/
+work/table/
+games/*/playtests/*/replay.html
+
+# ignored and tmp data
+tmp/
+ignored/
+
+# Claude Code local state
+.claude/worktrees/
+.claude/settings.local.json
