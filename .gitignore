@@ -23,3 +23,6 @@ ignored/
 .claude/worktrees/
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Local Codex instructions
+/AGENTS.override.md
