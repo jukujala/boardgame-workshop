@@ -12,6 +12,7 @@ dependencies = [
     "markdown-it-py>=3.0",
     "typst>=0.12",
     "requests>=2.32",
+    "segno>=1.6.6",
 ]
 
 [project.scripts]

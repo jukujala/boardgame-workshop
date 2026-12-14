@@ -47,7 +47,7 @@ from cardkit.browser import RenderOptions, png_path
 from cardkit.html import BACK_ID, _back_template
 from cardkit.issues import Issue
 from cardkit.project import Component, Game, GameError
-from cardkit.sizes import INCH, TGC_DPI, TGC_PRODUCTS, mm_to_px
+from cardkit.sizes import INCH, TGC_DPI, TGC_PRODUCT_ALIASES, TGC_PRODUCTS, mm_to_px
 
 log = logging.getLogger(__name__)
 
@@ -101,6 +101,7 @@ def target(game: Game, comp: Component, name: str, defaults: dict | None = None)
         raise GameError(f"{comp.name}.exports.{name}: fit must be one of {FITS}, got {fit!r}")
     face = comp.face
     if "product" in conf:
+        conf["product"] = TGC_PRODUCT_ALIASES.get(conf["product"], conf["product"])
         if conf["product"] not in TGC_PRODUCTS:
             raise GameError(f"{comp.name}.exports.{name}: unknown product {conf['product']!r}; known: {sorted(TGC_PRODUCTS)}")
         p = TGC_PRODUCTS[conf["product"]]

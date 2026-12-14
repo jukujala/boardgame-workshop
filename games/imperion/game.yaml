@@ -10,6 +10,7 @@
 #                  reflow: true re-rendered in the shape inside the border
 title: "Imperion: Rise to Power"
 players: 2-4
+rules_url: https://drive.google.com/drive/folders/1jtmXUJV3MNU5vyeo9X6nkqTqF02AI7UM  # QR code on the rule card back
 playtime: 15-30 min
 rules: rules.md
 theme: theme.css
@@ -35,7 +36,7 @@ components:
       # As the original prints: a black border 55 px wide on every side. The
       # face is re-rendered at 490x715 px to fill it, not stretched.
       tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55, reflow: true,
-              deck_id: B6C5065E-3119-11EC-9B09-CEA3BE85CC60}
+              deck_id: 742F522C-F7C5-11F1-8CB4-2F717493DD02}
       print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
       tts:   {}
 
@@ -52,8 +53,8 @@ components:
       flavor:  {type: text}
       art:     {type: asset, required: true}
     exports:
-      tgc:   {product: large_square, fit: frame, frame_color: black, margin_px: 55,
-              deck_id: B892253E-3119-11EC-891E-A4B957AF5381}
+      tgc:   {product: euro_square, fit: frame, frame_color: black, margin_px: 55,
+              deck_id: 87612C52-F7D0-11F1-8525-41AA6477AD36}
       print: {width_mm: 69.85, fit: bleed, bleed_mm: 3}
       tts:   {}
 
@@ -62,7 +63,8 @@ components:
     data: rules.md        # the ```rule-card blocks
     face: {width: 600, height: 825}
     exports:
-      tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55, reflow: true}
+      tgc:   {product: euro_poker, fit: frame, frame_color: black, margin_px: 55, reflow: true,
+              deck_id: 0345E0FE-F7D3-11F1-8CB4-36A07493DD02}
       print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
       tts:   {}
 

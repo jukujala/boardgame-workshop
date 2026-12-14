@@ -76,6 +76,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
   margin: 0 0.05em;
 }
 .nobr { white-space: nowrap; }
+.qr-code { display: block; width: 100%; height: 100%; }
 
 /* Guides, shown only in preview. */
 .guides { display: none; position: absolute; inset: 0; pointer-events: none; }

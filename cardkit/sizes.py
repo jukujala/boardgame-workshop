@@ -25,13 +25,19 @@ FACE_PRESETS = {
     "large_square": (69.85, 69.85),  # 2.75"
 }
 
-# The Game Crafter products: trim, bleed and safe zone in mm. The full image they
-# want is trim + 2 * bleed at 300 DPI, e.g. 600x825 px for a mini card.
+# The Game Crafter products: trim, bleed and safe zone in mm, and TGC's own name
+# for the deck (`identity` in its API, /api/tgc/products/<identity>). The full
+# image they want is trim + 2 * bleed at 300 DPI, e.g. 600x825 px for a mini
+# card. TGC lists Euro cards in whole mm (63 x 88, 70 x 70) but wants the same
+# pixel size as the inch cards, so the trims here are the inch sizes.
 TGC_PRODUCTS = {
-    "mini": {"trim": (44.45, 63.5), "bleed": INCH / 8, "safe": INCH / 8},  # 600x825
-    "poker": {"trim": (63.5, 88.9), "bleed": INCH / 8, "safe": INCH / 8},  # 825x1125, also euro poker
-    "large_square": {"trim": (69.85, 69.85), "bleed": INCH / 8, "safe": INCH / 8},  # 900x900
+    "mini": {"trim": (44.45, 63.5), "bleed": INCH / 8, "safe": INCH / 8, "identity": "MiniDeck"},  # 600x825
+    "poker": {"trim": (63.5, 88.9), "bleed": INCH / 8, "safe": INCH / 8, "identity": "PokerDeck"},  # 825x1125
+    "euro_poker": {"trim": (63.5, 88.9), "bleed": INCH / 8, "safe": INCH / 8, "identity": "EuroPokerDeck"},  # 825x1125
+    "euro_square": {"trim": (69.85, 69.85), "bleed": INCH / 8, "safe": INCH / 8, "identity": "EuroSquareDeck"},  # 900x900
 }
+# Old names, still accepted in game.yaml.
+TGC_PRODUCT_ALIASES = {"large_square": "euro_square"}
 TGC_DPI = 300
 
 

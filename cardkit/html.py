@@ -109,6 +109,15 @@ class _PageContext:
     def md(self, text) -> Markup:
         return Markup('<div class="rich">' + markup.render_block(text, self.icon) + "</div>")
 
+    @staticmethod
+    def qr(text) -> Markup:
+        """A QR code of `text` as inline SVG, filling its box (keep the box square).
+        No quiet zone: leave a light margin around the box."""
+        import segno
+
+        svg = segno.make(str(text), error="m").svg_inline(border=0, omitsize=True, svgclass="qr-code", dark="#000")
+        return Markup(svg)
+
 
 def write_shared_files(game: Game) -> dict[str, Path]:
     """Copy cardkit's CSS/JS into build/ and write the generated assets.css."""
@@ -208,6 +217,7 @@ def build_html(
                     icon=lambda a, ctx=ctx: Markup(ctx.icon(a)),
                     rich=ctx.rich,
                     md=ctx.md,
+                    qr=ctx.qr,
                 )
             except UnknownAsset as e:
                 result.issues.append(Issue("error", str(e), comp.name, card_id))

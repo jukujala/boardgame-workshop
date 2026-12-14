@@ -1,6 +1,8 @@
-/* The city and empire share the flavour text’s left edge. */
+/* The city and empire share the flavour text’s left edge. The block is
+   centred 0.32% below the band's middle: the empire label then starts at
+   TGC's safe line (75 px of 900, with the 55 px frame). */
 .land-heading {
-  left: 7%; top: 0; width: 72%; height: 16.18%;
+  left: 7%; top: 0.64%; width: 72%; height: 15.54%;
   display: flex;
   flex-direction: column;
   justify-content: center;

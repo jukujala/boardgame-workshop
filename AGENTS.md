@@ -121,7 +121,8 @@ Never add print margins to a layout to satisfy a printer.
 - `.center` (flex, both axes) and `.middle` (vertical only) align content.
 - In templates: `{{ rich(card.x) }}` for one line or paragraph of card text,
   `{{ md(card.x) }}` for multi-paragraph text with lists, `{{ icon("id") }}`
-  for one icon, `{{ asset("id") }}` for an image URL. Inline icon size is
+  for one icon, `{{ asset("id") }}` for an image URL, `{{ qr(text) }}` for a
+  QR code as SVG filling its (square) box. Inline icon size is
   `--icon-size` times the asset's `scale` (assets.yaml); `--icon-mid` sets how
   high the icon's centre sits above the text baseline.
 

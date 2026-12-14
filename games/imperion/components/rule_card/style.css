@@ -15,3 +15,11 @@
 .body ul, .body ol { margin: 0; padding-left: 1.1em; }
 .body li { margin-bottom: 0.3em; }
 .body p { margin-bottom: 0.4em; }
+
+/* Back: heading, a line and a QR code to the rules, on white so the code scans. */
+.rules-back { background: white; color: black; }
+.back-title { left: 8%; width: 84%; top: 6%;  height: 8%; font-size: 7cqh; }
+.back-hint  { left: 8%; width: 84%; top: 14%; height: 5%; font-size: 4.2cqh; }
+.back-line  { left: 8%; width: 84%; top: 21%; height: 0.8%; background: black; }
+/* Square whatever the face shape; the face margin is the code's quiet zone. */
+.back-qr    { left: 8%; width: 84%; top: 27%; height: auto; aspect-ratio: 1; }

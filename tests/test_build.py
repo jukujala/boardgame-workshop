@@ -306,3 +306,16 @@ def test_safe_zone_checks_text_inside_spans(tiny_game):
     render(game)
     _, issues = export_pdf(game)
     assert any("outside the safe zone: div.row" in i.message for i in issues)
+
+
+def test_qr_helper_and_product_alias(tiny_game):
+    from cardkit.html import _PageContext
+
+    svg = str(_PageContext.qr("https://example.com/rules"))
+    assert svg.startswith("<svg") and 'class="qr-code"' in svg and "width=" not in svg.split(">")[0]
+
+    gy = tiny_game / "game.yaml"
+    gy.write_text(gy.read_text().replace("tgc:   {product: mini,", "tgc:   {product: large_square,"))
+    game = load_game(str(tiny_game))
+    t = target(game, game.components["card"], "tgc")
+    assert t.conf["product"] == "euro_square" and t.image_px == (900, 900)

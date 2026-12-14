@@ -1,0 +1,9 @@
+{#- Rule card back: a QR code to the rules (rules_url in game.yaml). -#}
+{% extends "card.html" %}
+{% block classes %}back rules-back{% endblock %}
+{% block face %}
+<div class="layer back-title center fit">Rules QR code</div>
+<div class="layer back-hint center fit">Use phone camera for URL</div>
+<div class="layer back-line"></div>
+<div class="layer back-qr">{{ qr(game.rules_url) }}</div>
+{% endblock %}
