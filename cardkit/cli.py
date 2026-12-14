@@ -101,6 +101,12 @@ def cmd_preview(args) -> int:
 def cmd_export(args) -> int:
     from cardkit import export
 
+    if args.target != "tgc" and args.component:
+        print("ERROR   -c works with the tgc target only")
+        return 2
+    if (args.replace or args.secrets) and not (args.upload or args.dry_run):
+        print("ERROR   --replace and --secrets need --upload or --dry-run")
+        return 2
     game = load_game(args.game)
     targets = ["pdf", "tts", "tgc", "rulebook"] if args.target == "all" else [args.target]
     if any(t in ("pdf", "tts", "tgc") for t in targets):
@@ -116,7 +122,10 @@ def cmd_export(args) -> int:
         elif target == "tts":
             paths, issues = export.export_tts(game)
         elif target == "tgc":
-            paths, issues = export.export_tgc(game, upload=args.upload, secrets=args.secrets)
+            paths, issues = export.export_tgc(
+                game, upload=args.upload, secrets=args.secrets, replace=args.replace, dry_run=args.dry_run,
+                only=args.component,
+            )
         elif target == "rulebook":
             paths, issues = export.export_rulebook(game)
         _print_issues(issues)
@@ -346,8 +355,11 @@ def main(argv=None) -> int:
     p.add_argument("target", choices=["pdf", "tts", "tgc", "rulebook", "all"])
     p.add_argument("game", nargs="?")
     p.add_argument("--backs", action="store_true", help="pdf: add back pages for duplex printing")
-    p.add_argument("--upload", action="store_true", help="tgc: upload to the deck_id in game.yaml")
-    p.add_argument("--secrets", help="tgc: JSON file with api_key_id, username, password")
+    p.add_argument("--upload", action="store_true", help="tgc: upload to each component's deck_id (docs/tgc.md)")
+    p.add_argument("--dry-run", action="store_true", help="tgc: log in and check the decks, change nothing")
+    p.add_argument("--replace", action="store_true", help="tgc: delete the decks' cards before uploading")
+    p.add_argument("--secrets", help="tgc: JSON with api_key_id, username, password (default tgc_secrets.json)")
+    p.add_argument("-c", "--component", action="append", help="tgc: only this component; repeat for more")
     p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("compare", help="compare cards with reference images in <game>/reference/")

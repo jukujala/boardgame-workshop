@@ -36,7 +36,6 @@ from __future__ import annotations
 import json
 import logging
 import math
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -381,18 +380,36 @@ def export_tts(game: Game) -> tuple[list[Path], list[Issue]]:
 
 # ------------------------------------------------------------------ TGC
 
-TGC_API = "https://www.thegamecrafter.com/api"
 
-
-def export_tgc(game: Game, upload: bool = False, secrets: str | None = None) -> tuple[list[Path], list[Issue]]:
+def export_tgc(
+    game: Game,
+    upload: bool = False,
+    secrets: str | None = None,
+    replace: bool = False,
+    dry_run: bool = False,
+    only: list[str] | None = None,
+) -> tuple[list[Path], list[Issue]]:
     """Images at The Game Crafter's product size, for components with an exports.tgc target.
 
-    With upload=True, each face is uploaded to the component's deck_id with its
-    count as the quantity, and the back image is set as the deck's back.
+    With upload=True (or dry_run=True), cardkit.tgc.upload sends them to each
+    component's deck_id: see that module and docs/tgc.md. An export with
+    errors is never uploaded. only: these components (default all), e.g. to
+    upload one deck.
     """
+    from cardkit import tgc
+
     out_root = export_dir(game) / "tgc"
     written, issues, plan = [], [], []
+    # One deck per component, across all components: -c must not hide a shared deck.
+    owners: dict[str, list[str]] = {}
     for comp in game.rendered_components():
+        t = target(game, comp, "tgc")
+        if t is not None and t.conf.get("deck_id"):
+            owners.setdefault(t.conf["deck_id"], []).append(comp.name)
+    for deck_id, comps in owners.items():
+        if len(comps) > 1:
+            issues.append(Issue("error", f"tgc: {', '.join(comps)} all have deck_id {deck_id}; each component needs its own deck"))
+    for comp in game.rendered_components(only):
         t = target(game, comp, "tgc")
         if t is None:
             continue
@@ -405,7 +422,13 @@ def export_tgc(game: Game, upload: bool = False, secrets: str | None = None) -> 
         for old in out_dir.glob("*.png"):  # the folder holds exactly this export's cards
             old.unlink()
         copies = {r["id"]: comp.copies(r) for r in comp.rows}
-        faces, back = [], None
+        u = tgc.DeckUpload(
+            game=game.root.name,
+            component=comp.name,
+            deck_id=t.conf.get("deck_id"),
+            identity=TGC_PRODUCTS[t.conf["product"]]["identity"],
+            image_px=t.image_px,
+        )
         for card_id, src in paths.items():
             img = Image.open(src).convert("RGB")
             if img.size != t.image_px:
@@ -414,70 +437,20 @@ def export_tgc(game: Game, upload: bool = False, secrets: str | None = None) -> 
             img.save(path)
             written.append(path)
             if card_id == BACK_ID:
-                back = path
+                u.back = path
             else:
-                faces.append((path, copies[card_id]))
-        plan.append((comp, t.conf.get("deck_id"), faces, back))
-    if upload:
+                u.faces.append((path, copies[card_id]))
+        plan.append(u)
+    if upload or dry_run:
         if any(i.level == "error" for i in issues):
             # Never change the remote decks from an export with errors; warnings are fine.
             issues.append(Issue("error", "tgc: upload skipped, fix the errors above first"))
         else:
-            tgc_upload(plan, secrets)
+            try:
+                tgc.upload(plan, secrets or tgc.DEFAULT_SECRETS, replace=replace, dry_run=dry_run)
+            except tgc.TgcError as e:
+                issues.append(Issue("error", f"tgc: {e}"))
     return written, issues
-
-
-def tgc_upload(plan, secrets_path: str | None, http=None) -> None:
-    """Upload faces and backs to existing TGC decks.
-
-    plan: [(component, deck_id, [(face png, quantity)], back png or None)].
-    http: the requests module, or a stand-in for tests.
-    """
-    if http is None:
-        import requests as http
-
-    if not secrets_path:
-        raise GameError("--secrets is required for --upload: JSON with api_key_id, username, password")
-    secrets = json.loads(Path(secrets_path).read_text())
-    r = http.post(f"{TGC_API}/session", params={k: secrets[k] for k in ("api_key_id", "username", "password")}, timeout=60)
-    r.raise_for_status()
-    session = r.json()["result"]
-    sid = session["id"]
-    r = http.get(f"{TGC_API}/user/{session['user_id']}", params={"session_id": sid}, timeout=60)
-    r.raise_for_status()
-    folder_id = r.json()["result"]["root_folder_id"]
-
-    def upload_file(path: Path) -> str:
-        with path.open("rb") as f:
-            r = http.post(
-                f"{TGC_API}/file",
-                params={"name": path.name, "folder_id": folder_id, "session_id": sid},
-                files={"file": f},
-                timeout=120,
-            )
-        r.raise_for_status()
-        return r.json()["result"]["id"]
-
-    for comp, deck_id, faces, back in plan:
-        if not deck_id:
-            log.warning("%s: no exports.tgc.deck_id in game.yaml, skipping upload", comp.name)
-            continue
-        if back:
-            back_id = upload_file(back)
-            r = http.put(f"{TGC_API}/deck/{deck_id}", params={"session_id": sid, "back_id": back_id}, timeout=60)
-            r.raise_for_status()
-            print(f"uploaded {comp.name} back")
-        for path, qty in faces:
-            file_id = upload_file(path)
-            r = http.post(
-                f"{TGC_API}/card",
-                params={"session_id": sid, "name": f"{comp.name}_{path.stem}", "deck_id": deck_id,
-                        "quantity": qty, "face_id": file_id},
-                timeout=60,
-            )
-            r.raise_for_status()
-            print(f"uploaded {comp.name}/{path.name} x{qty}")
-            time.sleep(1.0)
 
 
 # ------------------------------------------------------------------ rulebook

@@ -10,7 +10,7 @@ from cardkit.browser import RenderOptions, png_path, render_pages
 from cardkit.check import check_game
 from cardkit.cli import main
 from cardkit.compare import compare_dirs, reference_pairs
-from cardkit.export import export_pdf, export_tgc, export_tts, target, tgc_upload, tts_grid
+from cardkit.export import export_pdf, export_tgc, export_tts, target, tts_grid
 from cardkit.html import build_html
 from cardkit.project import GameError, load_game
 
@@ -171,7 +171,7 @@ def _fix_overflow(tiny_game):
 
 def test_tgc_upload_needs_no_errors(tiny_game, monkeypatch):
     calls = []
-    monkeypatch.setattr("cardkit.export.tgc_upload", lambda plan, secrets: calls.append(plan))
+    monkeypatch.setattr("cardkit.tgc.upload", lambda plan, secrets, **kw: calls.append(plan))
     _reflow(tiny_game)
 
     # Card b overflows: an error, so nothing is uploaded.
@@ -238,57 +238,6 @@ def test_tts_grid():
     assert cols * rows >= 70 and cols <= 10 and rows <= 7
 
 
-class FakeResponse:
-    def __init__(self, result):
-        self._result = result
-
-    def raise_for_status(self):
-        pass
-
-    def json(self):
-        return {"result": self._result}
-
-
-class FakeHttp:
-    def __init__(self):
-        self.calls = []
-
-    def post(self, url, params=None, files=None, timeout=None):
-        self.calls.append(("POST", url.rsplit("/api", 1)[1], dict(params or {})))
-        if url.endswith("/session"):
-            return FakeResponse({"id": "S", "user_id": "U"})
-        if url.endswith("/file"):
-            return FakeResponse({"id": "F-" + params["name"]})
-        return FakeResponse({})
-
-    def get(self, url, params=None, timeout=None):
-        self.calls.append(("GET", url.rsplit("/api", 1)[1], dict(params or {})))
-        return FakeResponse({"root_folder_id": "ROOT"})
-
-    def put(self, url, params=None, timeout=None):
-        self.calls.append(("PUT", url.rsplit("/api", 1)[1], dict(params or {})))
-        return FakeResponse({})
-
-
-def test_tgc_upload_mocked(tiny_game, tmp_path, monkeypatch):
-    monkeypatch.setattr("time.sleep", lambda s: None)
-    game = load_game(str(tiny_game))
-    render(game)
-    secrets = tmp_path / "secrets.json"
-    secrets.write_text(json.dumps({"api_key_id": "K", "username": "u", "password": "p"}))
-    out = game.build_dir / "export" / "tgc" / "card"
-    export_tgc(game)
-    plan = [(game.components["card"], "DECK1", [(out / "a.png", 2), (out / "b.png", 1)], out / "_back.png")]
-    http = FakeHttp()
-    tgc_upload(plan, str(secrets), http=http)
-    cards = [c for c in http.calls if c[1] == "/card"]
-    assert [(c[2]["face_id"], c[2]["quantity"], c[2]["deck_id"]) for c in cards] == [
-        ("F-a.png", 2, "DECK1"),
-        ("F-b.png", 1, "DECK1"),
-    ]
-    assert ("PUT", "/deck/DECK1", {"session_id": "S", "back_id": "F-_back.png"}) in http.calls
-
-
 def test_cli_rulebook(tiny_game):
     assert main(["export", "rulebook", str(tiny_game)]) == 0
     assert (tiny_game / "build" / "export" / "rulebook.pdf").exists()
@@ -319,3 +268,38 @@ def test_qr_helper_and_product_alias(tiny_game):
     game = load_game(str(tiny_game))
     t = target(game, game.components["card"], "tgc")
     assert t.conf["product"] == "euro_square" and t.image_px == (900, 900)
+
+
+def test_tgc_only_some_components(tiny_game, monkeypatch):
+    calls = []
+    monkeypatch.setattr("cardkit.tgc.upload", lambda plan, secrets, **kw: calls.append([u.component for u in plan]))
+    csv = tiny_game / "data" / "cards.csv"
+    csv.write_text("id,name,kind,power,text,count\na,Alpha,red,3,Gain {coin}.,2\nb,Beta,blue,4,Short.,1\n")
+    game = load_game(str(tiny_game))
+    render(game)
+    with pytest.raises(GameError, match="unknown component"):
+        export_tgc(game, only=["nothing"], upload=True)
+    export_tgc(game, only=["card"], upload=True)
+    assert calls[-1] == ["card"]
+
+
+def test_export_flags_need_upload(tiny_game):
+    assert main(["export", "tgc", str(tiny_game), "--replace"]) == 2
+    assert main(["export", "all", str(tiny_game), "-c", "card"]) == 2
+
+
+def test_tgc_shared_deck_seen_through_component_filter(tiny_game, monkeypatch):
+    """-c card must still see that another component uses the same deck."""
+    calls = []
+    monkeypatch.setattr("cardkit.tgc.upload", lambda plan, secrets, **kw: calls.append(plan))
+    gy = tiny_game / "game.yaml"
+    text = gy.read_text()
+    block = text[text.index("  card:\n"):text.index("  cube:\n")]
+    gy.write_text(text.replace("  cube:\n", block.replace("  card:\n", "  card2:\n") + "  cube:\n"))
+    (tiny_game / "components" / "card2").symlink_to(tiny_game / "components" / "card")
+    (tiny_game / "data" / "cards.csv").write_text("id,name,kind,power,text,count\na,Alpha,red,3,Gain {coin}.,2\n")
+    game = load_game(str(tiny_game))
+    render(game)
+    _, issues = export_tgc(game, upload=True, replace=True, only=["card"])
+    assert any("card, card2 all have deck_id DECK1" in i.message for i in issues)
+    assert calls == []  # the error gate stopped the upload

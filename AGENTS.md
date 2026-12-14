@@ -32,6 +32,11 @@ For a playtest, read [the agent instructions](docs/AGENTS_playtesting.md)
 for the relevant procedure, seat prompts, debrief and session files.
 [Playtesting](docs/playtesting.md) explains how to choose a test.
 
+## The Game Crafter
+
+For deck setup and uploads, follow the [agent instructions](docs/AGENTS_tgc.md).
+The [printing guide](docs/tgc.md) covers account setup, proofing and ordering.
+
 ## Commands
 
 ```bash
