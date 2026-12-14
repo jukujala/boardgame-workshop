@@ -16,6 +16,9 @@ games/*/playtests/*/replay.html
 tmp/
 ignored/
 
+# Git worktrees, one per branch (AGENTS.md)
+.worktrees/
+
 # Claude Code local state
 .claude/worktrees/
 .claude/settings.local.json

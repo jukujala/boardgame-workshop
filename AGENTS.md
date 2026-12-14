@@ -186,5 +186,19 @@ use it into a prompt, sends it to an image model, and puts candidates in
   the render dict of every card for inspection.
 - Run `uv run pytest` after changing `cardkit/`.
 - Add PR review comments to the PR, unless otherwise asked.
+- Work on a branch in a git worktree, never by switching the main checkout:
+  it stays on main, for the user and other agents working at the same time.
+  `git worktree add .worktrees/<branch> -b <branch> main` (the folder is
+  git-ignored), then work and run commands there. Ignored files are not
+  copied: `uv run` makes the worktree its own `.venv`, `build/` and `work/`
+  start empty, and `.env` (art API keys) and `CLAUDE.local.md` must be
+  linked in from the main checkout if needed. After merging, remove the
+  worktree with `git worktree remove` and delete the branch.
+- PRs are squash-merged, so each PR becomes one commit on main. Its message
+  describes the final change, not the PR's history: a title line, why, then
+  what changed. Never paste the PR's commit messages one after another, and
+  leave out review rounds and fixes to code that main never had. Write the
+  proposed message in the PR description under `## Squash message`, keep it
+  current as the PR changes, and merge with exactly that message.
 - Keep local main checkout and origin in sync after merging.
 
