@@ -63,7 +63,7 @@ title: Play and bid
 ---
 1. In turn order, play one population card face up.
 2. Hide any number of {army} in your fist. All reveal at once.
-3. The highest {army} bid wins. Ties: higher card number.
+3. Rank {army} bids from highest to lowest. Higher card numbers break ties. The top bid wins.
 ```
 
 ```rule-card
@@ -71,12 +71,11 @@ id: III
 title: Rewards
 ---
 1. The winner pays the {army} they bid, and is first player next round.
-2. Go from the highest {army} bid to the lowest (ties: higher card number; a {diplomat} bid counts as 0). Take all your rewards together:
+2. Take rewards in bid order (see II). Refresh taken face-up lands from the deck immediately.
    - the winner: any face-up land;
    - everyone: one card from the pool;
    - a {diplomat} bid: a land, see IV.
-3. When a face-up land is taken, turn a new one face up at once.
-4. Cards played this round become the next pool. In the last round they join this pool before step 2.
+3. Cards played this round become the next pool. In the last round they join this pool before step 2.
 ```
 
 ### Diplomacy
