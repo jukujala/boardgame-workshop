@@ -374,10 +374,10 @@ function zoneEl(name, z) {
   const box = document.createElement("div");
   box.className = "zone" + (z.owner && z.owner === S.seat ? " mine" : "") + (sel ? " target" : "")
     + (legalTarget(name) ? " legal" : "");
-  const count = z.count === null ? "cards hidden" : `${z.count} card${z.count === 1 ? "" : "s"}`;
   box.innerHTML = `<span class="zname"></span><span class="zmeta"></span>`;
   box.querySelector(".zname").textContent = name;
-  box.querySelector(".zmeta").textContent = `${z.visibility}${z.owner ? ", " + z.owner : ""}, ${count}`;
+  // the cards themselves show how many there are, unless this seat may not know
+  box.querySelector(".zmeta").textContent = z.count === null ? "cards hidden" : "";
   if (z.tokens === null && z.tokens_before) {  // what a public zone held before its owner's bid
     const had = Object.entries(z.tokens_before).map(([k, n]) => `${k} ${n}`).join(", ") || "no tokens";
     const t = document.createElement("span"); t.className = "tok before"; t.textContent = had + " before the bid";
