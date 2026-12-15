@@ -41,7 +41,7 @@ components:
       tts:   {}
 
   land_card:
-    description: Square land cards, shuffled into three face-up piles by empire.
+    description: Square land cards, shuffled into one land deck with three face up.
     data: data/land_cards.csv
     face: {width: 900, height: 900}
     back: land_back

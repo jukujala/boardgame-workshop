@@ -18,7 +18,7 @@ Players are P1, P2, P3 (and P4) in clockwise order.
    > Answer: two players: 1 diplomat each, pool of 2. Four players: 5 cards in hand (3 low and 2 high), pool of 4.
 
 3. How are the land cards laid out, and which land card can a player see?
-   > Answer: three face-up piles, one per empire (Egypt, Greece, Persia). The top card of each pile shows. Whether players may look through a pile is not stated.
+   > Answer: one shuffled face-down land deck, with its top three cards face up beside it. Players see the three face-up lands; when one is taken, the next card of the land deck is turned face up at once.
 
 ## A round
 
@@ -34,15 +34,15 @@ Players are P1, P2, P3 (and P4) in clockwise order.
    > Answer: P2 (tie with P1, higher card), P1, P3 (diplomat counts as zero). P2 pays 3 armies. P1 keeps their armies. P3's diplomat stays with P3 until they decide whether to spend it.
 
 7. In the same round, what does each player take, and in what order?
-   > Answer: P2 takes the top card of any land pile and becomes first player. Then P2, P1, P3 each take one card from the pool. Then P3 may spend the diplomat to take the top card of the Persia pile (card 6 is Persian).
+   > Answer: P2 takes any face-up land and becomes first player; a new land is turned face up. Then P2, P1, P3 each take one card from the pool. Then P3 may spend the diplomat on a face-up Persia land, if one is face up (card 6 is Persian).
 
-8. In the same round, the Persia land pile is empty. What happens to P3's
-   diplomat?
+8. In the same round, no Persia land is face up when P3 takes its rewards.
+   What happens to P3's diplomat?
    > Answer: nothing is gained, and P3 keeps the diplomat (spending it is optional).
 
 9. Everyone bids zero armies except P1, who bids a diplomat with the highest
    card. Who wins, and how many lands does P1 take?
-   > Answer: P1 wins on the tie-breaker (higher card), takes the winner's land from any pile, and may also spend the diplomat for the top land of their card's empire: two lands.
+   > Answer: P1 wins on the tie-breaker (higher card), takes any face-up land as the winner, and may also spend the diplomat on a face-up land of their card's empire: two lands, if one of that empire is face up after the refill.
 
 10. Where do the cards played this round go?
     > Answer: normally they become the next round’s population pool. In the last round they join the current pool before rewards. Each player takes one pool card and the rest are discarded.

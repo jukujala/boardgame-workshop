@@ -48,10 +48,12 @@ def first(state, seat, kind, options):
     return options[0]
 
 
-def test_diplomat_on_an_empty_pile_is_kept(game, eng):
+def test_diplomat_with_no_face_up_land_of_its_empire_is_kept(game, eng):
     state = eng.new_game(game, 3, seed=5)
     e = state.cards[state.hands["P2"][0]].empire
-    state.piles[e] = []
+    other = [c for c in state.cards if c.startswith("land_card") and state.cards[c].empire != e]
+    state.land_deck = [c for c in state.land_deck + state.market if c not in other[:3]]
+    state.market = other[:3]
     agent = scripted({("P2", "play"): state.hands["P2"][0], ("P2", "bid"): ("diplomat", 1)}, first)
     eng.play_round(state, {s: agent for s in state.seats})
     assert state.tokens["P2"]["diplomat"] == 2  # nothing to spend it on
@@ -195,7 +197,7 @@ def test_the_runner_plays_a_person_and_bots_on_a_table(game, eng, tmp_path, monk
             p = prompts[-1]
             seen = p["seq"]
             st, text = runner.state, p["text"]
-            kind = next(k for k, w in [("play", "play a card"), ("bid", "bid:"), ("land", "take a land"),
+            kind = next(k for k, w in [("play", "play a card"), ("bid", "bid:"), ("land", "you won"),
                                        ("pool", "pool card"), ("diplomat", "spend your diplomat"),
                                        ("noble", "noble pair")] if w in text)
             with store.locked(path) as t:
@@ -209,8 +211,7 @@ def test_the_runner_plays_a_person_and_bots_on_a_table(game, eng, tmp_path, monk
                     k, n = me(st, "P1", kind, eng.bid_options(st, "P1"))
                     a("commit", name="bid", tokens={k: n}, cards=[], **{"from": "reserve:P1"})
                 elif kind == "land":
-                    e = me(st, "P1", kind, [x for x in eng.EMPIRES if st.piles[x]])
-                    a("move", card="top", **{"from": f"land:{e}", "to": "influence:P1"})
+                    a("move", card=me(st, "P1", kind, list(st.market)), **{"from": "lands", "to": "influence:P1"})
                 elif kind == "pool":
                     a("move", card=me(st, "P1", kind, list(st.pool)), **{"from": "pool", "to": "influence:P1"})
                 elif kind == "diplomat":

@@ -10,16 +10,18 @@ which returns one of `options`. The options are exactly the legal moves:
 
     play     a card id from the seat's hand
     bid      ("army", n) for n in 0..armies, or ("diplomat", 1)
-    land     an empire whose land pile is not empty (the winner's land)
+    land     a face-up land id (the winner's land)
     pool     a card id from the pool
-    diplomat True (spend it on the top land of the played card's empire) or False
+    diplomat a face-up land id of the played card's empire (spend it), or False (keep it);
+             only False when no such land is face up
     noble    "farmer", "artisan" or "soldier": the bonus a noble pair copies
 
 The state passed to agents holds everything, hidden cards included. Bots
 should read only what their seat could see: the public zones and their own
 hand (the `Bot` docstring lists what that is).
 
-The rules are rules.md's, one rule set: a deal in two tiers (setup.py), rewards
+The rules are rules.md's, one rule set: a deal in two tiers (setup.py), lands from a
+market of 3 face-up cards refilled after each take, rewards
 from the lowest card played to the highest, and the round's winner starting the
 next round. To compare a rule change, add VARIANTS and a variant argument to
 simulate() while it is tested (cardkit/simulate.py), and keep only the winner.
@@ -36,6 +38,8 @@ from dataclasses import dataclass, field
 EMPIRES = ["Egypt", "Greece", "Persia"]
 SYMBOLS = ["farmer", "artisan", "soldier", "noble"]
 EMPIRE_ICON = {"egypt_pop": "Egypt", "greek_pop": "Greece", "persia_pop": "Persia"}
+
+MARKET = 3  # face-up lands, refilled from the land deck after each take
 
 
 # ------------------------------------------------------------------ cards
@@ -92,7 +96,8 @@ class State:
     seats: list
     hands: dict
     pool: list
-    piles: dict  # empire -> land ids, top first
+    market: list  # face-up land ids
+    land_deck: list  # top first
     deck: list  # top first
     lands: dict  # seat -> land ids in influence
     pops: dict  # seat -> population ids in influence
@@ -103,6 +108,9 @@ class State:
     played: dict = field(default_factory=dict)
     bids: dict = field(default_factory=dict)
     history: list = field(default_factory=list)  # one dict per finished round
+    def refill(self) -> None:
+        while len(self.market) < MARKET and self.land_deck:
+            self.market.append(self.land_deck.pop(0))
 
     def order(self, first: int | None = None) -> list:
         f = self.first if first is None else first
@@ -120,7 +128,8 @@ def from_table(table, game) -> State:
         cards=cards_of(game), seats=seats,
         hands={s: list(z[f"hand:{s}"]["cards"]) for s in seats},
         pool=list(z["pool"]["cards"]),
-        piles={e: list(z[f"land:{e}"]["cards"]) for e in EMPIRES},
+        market=list(z["lands"]["cards"]),
+        land_deck=list(z["land_deck"]["cards"]),
         deck=list(z["deck"]["cards"]),
         lands={s: [c for c in z[f"influence:{s}"]["cards"] if c.startswith("land_card")] for s in seats},
         pops={s: [c for c in z[f"influence:{s}"]["cards"] if c.startswith("population_card")] for s in seats},
@@ -233,6 +242,14 @@ def round_result(state: State, order: list, played: dict, bids: dict) -> dict:
             "armies": armies, "power": power, "next_first": ranked[0]}
 
 
+def _take_land(state: State, seat: str, iid: str) -> None:
+    """A face-up land into an influence; the next land of the land deck is turned face up
+    at once, so a seat later in the reward order can take it."""
+    state.market.remove(iid)
+    state.lands[seat].append(iid)
+    state.refill()
+
+
 def play_round(state: State, agents: dict) -> dict:
     """One round, start to end. Returns what happened, also appended to state.history."""
     order = state.order()
@@ -252,31 +269,34 @@ def play_round(state: State, agents: dict) -> dict:
     if last:  # the last round's cards join the pool: one pick each from both
         state.pool.extend(state.played[s] for s in order)
     took = {s: [] for s in order}
+    no_target = 0
     for s in rewards:
-        if s == winner:
-            open_piles = [e for e in EMPIRES if state.piles[e]]
-            if open_piles:
-                e = agents[s](state, s, "land", open_piles)
-                took[s].append(("land", state.piles[e].pop(0)))
-                state.lands[s].append(took[s][-1][1])  # in influence before the pool pick
+        if s == winner and state.market:
+            iid = agents[s](state, s, "land", list(state.market))
+            _take_land(state, s, iid)  # in influence before the pool pick
+            took[s].append(("land", iid))
         if state.pool:
             iid = agents[s](state, s, "pool", list(state.pool))
             state.pool.remove(iid)
             took[s].append(("pool", iid))
             _add_pop(state, s, iid, agents[s])
-        if bids[s][0] == "diplomat":
+        if bids[s][0] == "diplomat":  # asked even with no target, so a table can say it is kept
             e = state.cards[state.played[s]].empire
-            if state.piles[e] and agents[s](state, s, "diplomat", [True, False]):
+            targets = [c for c in state.market if state.cards[c].empire == e]
+            no_target += not targets
+            iid = agents[s](state, s, "diplomat", targets + [False])
+            if iid:
                 state.tokens[s]["diplomat"] -= 1
                 state.supply["diplomat"] += 1
-                took[s].append(("diplomat", state.piles[e].pop(0)))
-                state.lands[s].append(took[s][-1][1])
+                _take_land(state, s, iid)
+                took[s].append(("diplomat", iid))
     state.first = state.seats.index(r["next_first"])
     if not last:  # the played cards are the next round's pool
         state.pool.extend(state.played[s] for s in order)
     top = sorted(armies.values(), reverse=True)
     record = {"round": state.round + 1, "played": dict(state.played), "bids": bids, "winner": winner,
-              "on_power": len(top) > 1 and top[0] == top[1], "took": took}
+              "on_power": len(top) > 1 and top[0] == top[1], "took": took,
+              "no_target": no_target}
     state.history.append(record)
     state.round += 1
     return record
@@ -292,7 +312,7 @@ def play(state: State, agents: dict) -> State:
 
 class Bot:
     """A bot for one seat. Reads only what its seat could see:
-    state.pool, state.piles (tops), state.played, everyone's lands, pops and tokens,
+    state.pool, state.market (the face-up lands), state.played, everyone's lands, pops and tokens,
     its own hand, and state.history (public once revealed). Never other hands or the deck."""
 
     def __init__(self, rng: random.Random):
@@ -324,15 +344,16 @@ class GreedyBot(Bot):
             return self.rng.choice(options)
         if kind == "bid":
             e = c[state.played[seat]].empire
-            if ("diplomat", 1) in options and state.piles[e]:
+            if ("diplomat", 1) in options and any(c[i].empire == e for i in state.market):
                 return ("diplomat", 1)
             return ("army", min(self.rng.randint(0, 2), state.tokens[seat]["army"]))
         if kind == "land":
-            return self.best(options, lambda e: self.gain(state, seat, add_land=c[state.piles[e][0]]))
+            return self.best(options, lambda i: self.gain(state, seat, add_land=c[i]))
         if kind == "pool":
             return self.best(options, lambda i: self.gain(state, seat, add_pop=c[i]))
-        if kind == "diplomat":
-            return True  # a land is worth at least 1 point, a kept diplomat 0.5
+        if kind == "diplomat":  # a land is worth at least 1 point, a kept diplomat 0.5
+            lands = [o for o in options if o]
+            return self.best(lands, lambda i: self.gain(state, seat, add_land=c[i])) if lands else False
         if kind == "noble":
             return "soldier"  # 2 armies: a sure point
         return super().__call__(state, seat, kind, options)
@@ -376,7 +397,10 @@ def simulate(game, players: int, seed: int, bots: list) -> dict:
                   "population at the end": {s: {_label(state.cards[c]): None for c in state.pops[s]} for s in state.seats},
                   "starting hand": {s: {_label(state.cards[c]): None for c in dealt[s]} for s in state.seats}},
         "events": {"rounds decided on card power": sum(r["on_power"] for r in h) / len(h),
-                   "all-diplomat rounds": sum(all(b[0] == "diplomat" for b in r["bids"].values()) for r in h) / len(h)},
+                   "all-diplomat rounds": sum(all(b[0] == "diplomat" for b in r["bids"].values()) for r in h) / len(h),
+                   "diplomat bids per game": sum(b[0] == "diplomat" for r in h for b in r["bids"].values()),
+                   "diplomat bids with no face-up land, per game": sum(r["no_target"] for r in h),
+                   "lands taken per game": sum(len(state.lands[s]) for s in state.seats)},
     }
 
 
@@ -425,20 +449,17 @@ class LogPlayer:
         if kind == "bid":
             t = next(e["tokens"] for e in mine if e["op"] == "commit")
             return ("diplomat", 1) if t.get("diplomat") else ("army", t.get("army", 0))
-        if kind == "land":  # the winner's land is the first land it took
-            iid = next(e["card"] for e in mine if e["op"] == "move" and e["from"].startswith("land:")
-                       and e["to"] == f"influence:{seat}")
-            return state.cards[iid].empire
         if kind == "pool":
             return next(e["card"] for e in mine if e["op"] == "move" and e["from"] == "pool"
                         and e["to"] == f"influence:{seat}" and e["card"] in options)
-        if kind == "diplomat":  # a land it took beyond the winner's land, from its card's empire
-            lands = [e for e in mine if e["op"] == "move" and e["from"].startswith("land:")
+        if kind in ("land", "diplomat"):  # the winner's land is the first it took, a diplomat's the next
+            lands = [e["card"] for e in mine if e["op"] == "move" and e["from"] == "lands"
                      and e["to"] == f"influence:{seat}"]
-            r = round_result(state, list(state.played), state.played, state.bids)
-            if r["winner"] == seat:
+            if kind == "land":
+                return lands[0]
+            if round_result(state, list(state.played), state.played, state.bids)["winner"] == seat:
                 lands = lands[1:]
-            return any(e["from"] == f"land:{state.cards[state.played[seat]].empire}" for e in lands)
+            return lands[0] if lands and lands[0] in options else False
         if kind == "noble":  # the runner says each choice in a note
             said = [e["decision"]["noble"] for e in span if e["op"] == "note"
                     and (e.get("decision") or {}).get("seat") == seat]
@@ -553,8 +574,8 @@ class TableRunner:
             where = {}
             for c in st.deck:
                 where[c] = "deck"
-            for e, pile in st.piles.items():
-                where.update((c, f"land:{e}") for c in pile)
+            where.update((c, "land_deck") for c in st.land_deck)
+            where.update((c, "lands") for c in st.market)
             for s in st.seats:
                 where.update((c, f"hand:{s}") for c in st.hands[s])
                 where.update((c, f"influence:{s}") for c in st.lands[s] + st.pops[s])
@@ -637,7 +658,7 @@ class _BotSeat:
             run.noble(seat, choice)
             return choice
         if kind == "diplomat" and not choice:
-            run._note(f"{seat} keeps its diplomat.")
+            run._note(_kept(state, seat, options))
             return choice
         with run.store.locked(run.path) as t:
             a = lambda op, **e: run._apply(t, op, by=seat, tag=kind, **e)
@@ -647,11 +668,16 @@ class _BotSeat:
                 a("commit", name="bid", tokens={choice[0]: choice[1]} if choice[1] else {},
                   cards=[], **{"from": f"reserve:{seat}"})
             elif kind in ("land", "diplomat"):
-                e = choice if kind == "land" else state.cards[state.played[seat]].empire
-                a("move", card="top", **{"from": f"land:{e}", "to": f"influence:{seat}"})
+                a("move", card=choice, **{"from": "lands", "to": f"influence:{seat}"})
             elif kind == "pool":
                 a("move", card=choice, **{"from": "pool", "to": f"influence:{seat}"})
         return choice
+
+
+def _kept(state, seat, options) -> str:
+    if options == [False]:
+        return f"{seat} keeps its diplomat: no {state.cards[state.played[seat]].empire} land is face up."
+    return f"{seat} keeps its diplomat."
 
 
 def run_log_end(runner) -> int:
@@ -668,6 +694,10 @@ class _PersonSeat:
 
     def __call__(self, state, seat, kind, options):
         run = self.runner
+        if kind == "diplomat" and options == [False]:  # nothing to decide
+            run.sync()
+            run._note(_kept(state, seat, options))
+            return False
         answer = self.early(state, kind, options)
         if answer is not None:
             if kind == "noble":
@@ -732,12 +762,13 @@ class _PersonSeat:
             dip = " or 1 diplomat (not both)" if ("diplomat", 1) in options else ""
             return f"{s}, bid: commit 0 to {most} armies{dip} from reserve:{s}."
         if kind == "land":
-            return f"{s}, you won: take a land, the top card of {' or '.join(f'land:{e}' for e in options)}, to influence:{s}."
+            return f"{s}, you won: take any face-up land from lands to influence:{s}."
         if kind == "pool":
             return f"{s}, take a pool card: move one from the pool to influence:{s}."
         if kind == "diplomat":
             e = state.cards[state.played[s]].empire
-            return f"{s}, spend your diplomat on the top land:{e}? Move it to influence:{s}, or send the note 'keep'."
+            return (f"{s}, spend your diplomat? Move a face-up {e} land from lands to influence:{s}, "
+                    f"or send the note 'keep'.")
         if kind == "noble":
             farmer = f"move the deck's top card to influence:{s}" if state.deck else "nothing, the deck is empty"
             artisan = f"move 1 diplomat from supply to reserve:{s}"
@@ -757,13 +788,11 @@ class _PersonSeat:
             if ("diplomat", 1) in options:
                 most["diplomat"] = 1
             return {"commit": {"from": f"reserve:{s}", "tokens": most}}
-        if kind == "land":
-            return {"moves": [{"card": "top", "from": f"land:{e}", "to": inf} for e in options]}
+        if kind in ("land", "diplomat"):
+            moves = [{"card": c, "from": "lands", "to": inf} for c in options if c]
+            return {"moves": moves, **({"notes": ["keep"]} if kind == "diplomat" else {})}
         if kind == "pool":
             return {"moves": [{"card": c, "from": "pool", "to": inf} for c in options]}
-        if kind == "diplomat":
-            e = state.cards[state.played[s]].empire
-            return {"moves": [{"card": "top", "from": f"land:{e}", "to": inf}], "notes": ["keep"]}
         if kind == "noble":  # the deck can run out, the tokens can't
             return {"moves": [{"card": "top", "from": "deck", "to": inf}] if state.deck else [],
                     "tokens": [{"kind": k, "n": n, "from": "supply", "to": f"reserve:{s}"}
@@ -779,16 +808,13 @@ class _PersonSeat:
             t = e.get("tokens") or {}
             choice = ("diplomat", 1) if t.get("diplomat") else ("army", t.get("army", 0))
             return choice if choice in options else None
-        if kind == "land" and op == "move" and dst == f"influence:{s}" and src.startswith("land:"):
-            return src.split(":")[1] if src.split(":")[1] in options else None
+        if kind in ("land", "diplomat"):
+            if kind == "diplomat" and op == "note" and e["text"].strip().lower().startswith("keep"):
+                return False
+            if op == "move" and src == "lands" and dst == f"influence:{s}" and e["card"] in options:
+                return e["card"]
         if kind == "pool" and op == "move" and src == "pool" and dst == f"influence:{s}":
             return e["card"] if e["card"] in options else None
-        if kind == "diplomat":
-            if op == "note" and e["text"].strip().lower().startswith("keep"):
-                return False
-            empire = state.cards[state.played[s]].empire
-            if op == "move" and src == f"land:{empire}" and dst == f"influence:{s}":
-                return True
         if kind == "noble":
             if op == "move" and src == "deck" and dst == f"influence:{s}":
                 return "farmer"
