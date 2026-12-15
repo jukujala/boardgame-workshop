@@ -1,5 +1,5 @@
 {% extends "card.html" %}
-{% block classes %}empire-{{ card.empire | lower }}{% endblock %}
+{% block classes %}empire-{{ card.empire | lower }}{% if card.power >= 16 %} high-tier{% endif %}{% endblock %}
 {% block face %}
 <div class="layer name at-center fit">{{ card.name }}</div>
 <div class="layer rule top-rule bleeds"></div>

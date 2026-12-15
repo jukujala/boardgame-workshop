@@ -26,7 +26,7 @@ To begin the game,
 
 - Each player receives 5 army tokens (black cubes) and two diplomat tokens (yellow cubes) except in a two-player game one diplomat token.
 - Shuffle the square land cards into one face-down **land deck**. Turn its top three cards face up next to it: these are the **face-up lands**. A land's color shows its empire: Egypt, Greece or Persia.
-- Split the population cards into low (1–15) and high (16–30). Shuffle each deck separately.
+- Split the population cards into low (1–15, single lines) and high (16–30, double lines). Shuffle each deck separately.
 - Deal each player 3 low cards and 3 high cards face down. With four players, deal only 2 high cards each.
 - Shuffle the remaining cards together to form the **population deck**.
 - Create a **population pool** for the first round: deal as many population cards as there are players face-up to the table.
@@ -38,7 +38,7 @@ title: Setup
 ---
 - Each player takes 5 {army} and 2 {diplomat}. In a two-player game, 1 {diplomat}.
 - Shuffle the land cards into a face-down deck. Turn 3 face up.
-- Shuffle population cards 1–15 and 16–30 separately. Deal each player 3 low and 3 high cards (2 high with four players).
+- Shuffle single-line (1–15) and double-line (16–30) population cards separately. Deal each player 3 low and 3 high cards (2 high with four players).
 - Shuffle the rest into one deck. Deal one card per player face up: the **population pool**.
 ```
 

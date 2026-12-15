@@ -19,3 +19,7 @@
   --icon-size: 14.3cqh;
 }
 .symbols .icon { margin: 0; }
+
+/* Double dividers distinguish the high setup pile in a face-up fan. */
+.high-tier .top-rule { box-shadow: 0 3.64cqh 0 currentColor; }
+.high-tier .bottom-rule { box-shadow: 0 -3.64cqh 0 currentColor; }
