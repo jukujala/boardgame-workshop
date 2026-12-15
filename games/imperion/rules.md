@@ -25,7 +25,7 @@ The game box includes rule cards numbered from I to VII. This document is a long
 To begin the game,
 
 - Each player receives 5 army tokens (black cubes) and two diplomat tokens (yellow cubes) except in a two-player game one diplomat token.
-- Shuffle the square land cards into one face-down **land deck**. Turn its top three cards face up next to it: these are the **face-up lands**. A land's color shows its empire: Egypt, Greece or Persia.
+- Shuffle square land cards by color to three face-up piles. Color denotes one of the empires: Egypt, Greece, Persia.
 - Split the population cards into low (1–15, single lines) and high (16–30, double lines). Shuffle each deck separately.
 - Deal each player 3 low cards and 3 high cards face down. With four players, deal only 2 high cards each.
 - Shuffle the remaining cards together to form the **population deck**.
@@ -37,7 +37,7 @@ id: I
 title: Setup
 ---
 - Each player takes 5 {army} and 2 {diplomat}. In a two-player game, 1 {diplomat}.
-- Shuffle the land cards into a face-down deck. Turn 3 face up.
+- Sort land cards by empire into three face-up piles.
 - Shuffle single-line (1–15) and double-line (16–30) population cards separately. Deal each player 3 low and 3 high cards (2 high with four players).
 - Shuffle the rest into one deck. Deal one card per player face up: the **population pool**.
 ```
@@ -51,8 +51,8 @@ One round consists of the following phases:
 - **Play a card**: in turn order play face up one population card from your hand.
 - **Bid**: bid any number of army tokens. Secretly put tokens to your fist and reveal the bid at the same time.
 - **Resolve the bid.** The highest army bid wins. The higher card number breaks ties. Only the winner pays their bid.
-- **Gain rewards.** Players take rewards in the order of their bids, from the most armies to the fewest; ties go to the higher card number. Add cards to your influence as you take them. Whenever a face-up land is taken, turn the top card of the land deck face up at once.
-  1. If you won, take any face-up land.
+- **Gain rewards.** Players take rewards in the order of their bids, from the most armies to the fewest; ties go to the higher card number. Add cards to your influence as you take them.
+  1. If you won, take the top land card from any pile.
   2. Take one card from the population pool.
   3. If you bid a diplomat, you may spend it (see Diplomacy).
 - **Prepare for the next round:** Move population cards played during this turn to the population pool of the next round. In the last round, add them to the pool before gaining rewards instead, so that you take your pool card from both rounds' cards.
@@ -71,8 +71,8 @@ id: III
 title: Rewards
 ---
 1. The winner pays the {army} they bid, and is first player next round.
-2. Take rewards in bid order (see II). Refresh taken face-up lands from the deck immediately.
-   - the winner: any face-up land;
+2. Take rewards in bid order (see II):
+   - the winner: the top card of any land pile;
    - everyone: one card from the pool;
    - a {diplomat} bid: a land, see IV.
 3. Cards played this round become the next pool. In the last round they join this pool before step 2.
@@ -80,7 +80,7 @@ title: Rewards
 
 ### Diplomacy
 
-You may bid one diplomat instead of armies. When you take your rewards, you may spend the diplomat to take a face-up land of your played card's empire. If none is face up, you keep the diplomat.
+You may bid one diplomat instead of armies. When you take your rewards, you may spend the diplomat to take the top land card of your played card's empire.
 
 ```rule-card
 id: IV
@@ -88,7 +88,7 @@ title: Diplomacy
 ---
 Instead of {army}, you may bid one {diplomat}. It ranks as zero {army}.
 
-When you take your rewards, you may spend the {diplomat} to take a face-up land of your played card's empire. If none is face up, keep the {diplomat}.
+When you take your rewards, you may spend the {diplomat} to take the top land card of your played card's empire.
 ```
 
 ### Matching population symbol bonus
@@ -178,9 +178,8 @@ Short answers to questions that come up in play.
 - **Reward order**: the winner goes first, then the next highest bid, and so on. The winner takes their land before their pool card.
 - **Paid armies** go back to the supply. The other players take their bid back.
 - **Tokens are unlimited**: if the supply runs out, use any substitute.
-- **Diplomat and winning**: if you win the round with a diplomat bid, you take the winner's land and may also spend the diplomat on a face-up land of your played card's empire.
-- **No land for a diplomat**: if no land of your played card's empire is face up when you take your rewards, you gain nothing and keep the diplomat.
-- **Refills come at once**: a land turned face up during rewards can be taken by any player later in the reward order, with a diplomat too.
+- **Diplomat and winning**: if you win the round with a diplomat bid, you take the winner's land and may also spend the diplomat for the top land of your played card's empire.
+- **Diplomat and an empty pile**: if your played card's empire has no land left, you gain nothing and keep the diplomat.
 - **Every pair counts**: each complete pair gives its bonus, so a fourth farmer gives the farmer bonus again.
 - **Empty deck**: a farmer pair gives nothing when the population deck is empty.
 - **Bonuses chain**: a card you gain from a bonus can complete another pair or carry a diplomat icon, and that triggers too.

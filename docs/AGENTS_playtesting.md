@@ -327,13 +327,13 @@ used in Imperion's engine-refereed agent games:
 > game is over reply with the scores, the record, your plan and any rule you
 > were unsure about.
 
-Include move examples for the seat. For Imperion, replace the card ids
-and bid with the actual choice. Send only the requested move.
+Include move examples for the seat. For Imperion, replace the card id,
+empire and bid with the actual choice. Send only the requested move.
 
 ```bash
 uv run cardkit table move <t> --by P2 population_card:6 hand:P2 played:P2
 uv run cardkit table commit <t> --by P2 bid --from reserve:P2 --tokens army=3
-uv run cardkit table move <t> --by P2 land_card:7 lands influence:P2
+uv run cardkit table move <t> --by P2 top land:Egypt influence:P2
 uv run cardkit table move <t> --by P2 population_card:10 pool influence:P2
 uv run cardkit table note <t> --by P2 keep
 uv run cardkit table tokens <t> --by P2 diplomat 1 supply reserve:P2

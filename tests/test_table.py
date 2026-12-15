@@ -21,13 +21,6 @@ def new_table(tables, players=3, seed=1, name="t"):
     return store.load(store.create("imperion", players, name=name, seed=seed))
 
 
-def top_public(t, zone="land_deck"):
-    """Imperion's land deck as a face-up pile, only its top card showing: a zone to test
-    top_public with."""
-    t.apply({"op": "visibility", "zone": zone, "visibility": "top_public", "by": "referee"})
-    return zone
-
-
 # ------------------------------------------------------------------ setup
 
 
@@ -39,9 +32,10 @@ def test_imperion_setup(tables, players, hand, diplomats):
         assert len(t.zones[f"hand:{s}"]["cards"]) == hand
         assert t.zones[f"reserve:{s}"]["tokens"] == {"army": 5, "diplomat": diplomats}
     assert len(t.zones["pool"]["cards"]) == players
-    assert len(t.zones["lands"]["cards"]) == 3 and len(t.zones["land_deck"]["cards"]) == 18
+    assert sum(len(t.zones[f"land:{e}"]["cards"]) for e in ("Egypt", "Greece", "Persia")) == 21
     assert len(t.zones["deck"]["cards"]) == 30 - players * hand - players
-    assert all(t.cards[c]["id"] for z in ("lands", "land_deck") for c in t.zones[z]["cards"])
+    for e in ("Egypt", "Greece", "Persia"):
+        assert all(t.cards[c]["id"] for c in t.zones[f"land:{e}"]["cards"])
 
 
 def test_same_seed_same_game(tables):
@@ -80,15 +74,13 @@ def test_seat_draws_from_hidden_deck_and_table_reloads(tables, end):
 
 
 
-def test_views_hide_hands_decks_and_all_but_a_piles_top(tables):
+def test_views_hide_hands_deck_and_land_piles(tables):
     t = new_table(tables)
     v = t.view("P2")
     assert all(c is None for c in v["zones"]["hand:P1"]["cards"])
     assert all(c is not None for c in v["zones"]["hand:P2"]["cards"])
-    assert all(c is None for z in ("deck", "land_deck") for c in v["zones"][z]["cards"])
-    assert all(c is not None for c in v["zones"]["lands"]["cards"])
-    pile = top_public(t)
-    land = t.view("P2")["zones"][pile]["cards"]
+    assert all(c is None for c in v["zones"]["deck"]["cards"])
+    land = v["zones"]["land:Egypt"]["cards"]
     assert land[0] is not None and all(c is None for c in land[1:])
     assert all(c is not None for c in t.view(None)["zones"]["hand:P1"]["cards"])
 
@@ -378,8 +370,8 @@ def test_view_groups_mixed_zones_by_kind_with_counts(tables):
     from cardkit.table.render import view_text
 
     t = new_table(tables)
-    _won(t, "P1", "lands")
-    _won(t, "P1", "lands")
+    _won(t, "P1", "land:Egypt")
+    _won(t, "P1", "land:Greece")
     text = view_text(t, "P2", store.card_info(load_game("imperion")))
     block = text[text.index("influence:P1"):text.index("reserve:P1")]
     assert "land cards (2):" in block and "population cards (2):" in block
@@ -387,7 +379,7 @@ def test_view_groups_mixed_zones_by_kind_with_counts(tables):
     first, second = (k.replace("_", " ") + "s" for k in order)
     assert block.index(first) < block.index(second)  # game.yaml order
     # a zone of one kind stays a plain list
-    pool = text[text.index("pool ["):text.index("land_deck")]
+    pool = text[text.index("pool ["):text.index("land:Egypt")]
     assert "cards (" not in pool
 
 
@@ -395,26 +387,24 @@ def test_imperion_hooks_describe_cards_and_count_influence(tables):
     from cardkit.table.render import view_text
 
     t = new_table(tables)
-    _won(t, "P1", "lands")
+    _won(t, "P1", "land:Egypt")
     info = store.card_info(load_game("imperion"))
     land = t.zones["influence:P1"]["cards"][1]
     assert info.describe(t, land).startswith(f"{t.short(land)}: ")
-    empire = info.row(t, land)["empire"]
-    assert f"{empire} land; set " in info.describe(t, land) and "-> 1 influence" in info.describe(t, land)
+    assert "Egypt land; set " in info.describe(t, land) and "-> 1 influence" in info.describe(t, land)
     pop = t.zones["influence:P1"]["cards"][0]
     row = info.row(t, pop)
     assert f"{row['empire']} {row['population']}, power {row['power']}" in info.describe(t, pop)
 
     text = view_text(t, "P2", info)
-    counts = ", ".join(f"{e} {int(e == empire)}" for e in ("Egypt", "Greece", "Persia"))
-    assert f"(lands 1: {counts} | population 1: " in text
+    assert "(lands 1: Egypt 1, Greece 0, Persia 0 | population 1: " in text
     # another seat's hand is hidden, so it gets no summary; the owner's does
     hand = text[text.index("hand:P1"):text.index("played:P1")]
     assert "population" not in hand
     own = view_text(t, "P1", info)
     assert "(population 6: " in own[own.index("hand:P1"):own.index("played:P1")]
     # log lines use the same card text
-    assert f"{empire} land; set " in cli_log_line(t, info)
+    assert "Egypt land; set " in cli_log_line(t, info)
 
 
 def cli_log_line(t, info):
@@ -440,11 +430,11 @@ def test_mixed_piles_keep_their_order_unless_grouped(tables):
     t = new_table(tables)
     info = store.card_info(load_game("imperion"))
     # interleave a land between population cards in the public pool
-    t.apply({"op": "move", "card": "top", "from": "lands", "to": "pool", "by": "referee"})
+    t.apply({"op": "move", "card": "top", "from": "land:Egypt", "to": "pool", "by": "referee"})
     t.apply({"op": "move", "card": "top", "from": "deck", "to": "pool", "by": "referee"})
     pool = t.zones["pool"]["cards"]
     text = view_text(t, "P2", info)
-    block = text[text.index("pool ["):text.index("land_deck")]
+    block = text[text.index("pool ["):text.index("land:Egypt")]
     assert "land card 1" in block and "population cards 4" in block
     assert "in pile order, top first" in block
     listed = [line.split(": ")[0].strip("- ") for line in block.splitlines()[2:]]
@@ -458,7 +448,7 @@ def test_retired_cards_still_render(tables, monkeypatch):
     from cardkit.table.render import view_text
 
     t = new_table(tables)
-    _won(t, "P1", "lands")
+    _won(t, "P1", "land:Egypt")
     land = t.zones["influence:P1"]["cards"][1]
     info = store.card_info(load_game("imperion"))
     del info.rows["land_card"][t.cards[land]["id"]]  # the design left the CSV after this game
@@ -557,13 +547,12 @@ def test_seat_page_gets_the_prompts_legal_moves_with_page_card_refs(tables):
     new_table(tables, name="legal")
     path = store.table_dir("legal")
     with store.locked(path) as t:
-        pile = top_public(t)
         card = t.zones["hand:P1"]["cards"][0]
-        short, land = t.short(card), t.short(t.zones[pile]["cards"][0])
+        short, land = t.short(card), t.short(t.zones["land:Egypt"]["cards"][0])
         t.apply({"op": "note", "kind": "prompt", "to": "P1", "text": "P1, play a card", "by": "referee",
                  "legal": {"moves": [{"card": card, "from": "hand:P1", "to": "played:P1"},
                                      {"card": "top", "from": "deck", "to": "influence:P1"},
-                                     {"card": "top", "from": pile, "to": "influence:P1"}],
+                                     {"card": "top", "from": "land:Egypt", "to": "influence:P1"}],
                            "notes": ["keep"]}})
     legal = Seat(path, "P1").state()["prompt"]["legal"]
     assert legal["moves"][0]["card"] == short

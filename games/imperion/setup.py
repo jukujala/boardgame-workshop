@@ -8,8 +8,7 @@ Zones, with P1..Pn for the seats:
 
     deck                hidden      population cards to draw from
     pool                public      population cards to take this round
-    land_deck           hidden      land cards to turn face up
-    lands               public      the 3 face-up lands
+    land:<Empire>       top_public  face-up land piles, one per empire
     supply              public      army and diplomat tokens not in play
     hand:Pn             private     population cards in hand
     played:Pn           public      the card played this round
@@ -103,8 +102,8 @@ def setup(table: Table, game, by: str) -> None:
 
     do(op="zone", zone="deck", visibility="hidden")
     do(op="zone", zone="pool", visibility="public")
-    do(op="zone", zone="land_deck", visibility="hidden")
-    do(op="zone", zone="lands", visibility="public")
+    for empire in EMPIRES:
+        do(op="zone", zone=f"land:{empire}", visibility="top_public")
     do(op="zone", zone="supply", visibility="public")
     for s in seats:
         do(op="zone", zone=f"hand:{s}", visibility="private", owner=s)
@@ -119,12 +118,12 @@ def setup(table: Table, game, by: str) -> None:
         do(op="tokens", kind="army", n=5, **{"from": "supply", "to": f"reserve:{s}"})
         do(op="tokens", kind="diplomat", n=1 if n == 2 else 2, **{"from": "supply", "to": f"reserve:{s}"})
 
-    # Land cards: one shuffled land deck, 3 of them face up.
-    do(op="add_cards", zone="land_deck", cards=[instance_id("land_card", str(r["id"]), c)
-                                                for r in land.rows for c in range(land.copies(r))])
-    do(op="shuffle", zone="land_deck")
-    for _ in range(3):
-        do(op="move", card="top", **{"from": "land_deck", "to": "lands"})
+    # Land cards: shuffled by empire into three face-up piles.
+    for empire in EMPIRES:
+        cards = [instance_id("land_card", str(r["id"]), c)
+                 for r in land.rows if r["empire"] == empire for c in range(land.copies(r))]
+        do(op="add_cards", zone=f"land:{empire}", cards=cards)
+        do(op="shuffle", zone=f"land:{empire}")
 
     # Population cards: shuffle, deal hands (5 each with four players, else 6), then the pool.
     cards = [instance_id("population_card", str(r["id"]), c)

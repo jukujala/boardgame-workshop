@@ -96,7 +96,7 @@ class Seat:
     def legal(self, table: Table, legal: dict | None) -> dict | None:
         """A prompt's legal moves (an engine's `legal` field, see TableRunner) with the
         card refs the page uses, so it can highlight what answers the prompt: a card's
-        short id, and for "top" of a pile whose top card this seat sees (top_public),
+        short id, and for "top" of a pile whose top card this seat sees (a land pile),
         that card's id too; "top" stays only for a face-down top (the deck)."""
         if not legal:
             return None
