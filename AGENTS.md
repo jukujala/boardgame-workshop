@@ -192,17 +192,21 @@ use it into a prompt, sends it to an image model, and puts candidates in
   the render dict of every card for inspection.
 - Run `uv run pytest` after changing `cardkit/`.
 - Add PR review comments to the PR, unless otherwise asked.
-- Work on a branch in a git worktree, never by switching the main checkout:
-  it stays on main, for the user and other agents working at the same time.
-  `git worktree add .worktrees/<branch> -b <branch> main` (the folder is
-  git-ignored), then work and run commands there. Ignored files are not
-  copied: `uv run` makes the worktree its own `.venv`, `build/` and `work/`
-  start empty. Link `.env` (art API keys), `CLAUDE.local.md` and
-  `AGENTS.override.md` from the main checkout as needed. A root
-  `AGENTS.override.md` replaces this file for Codex, so have it instruct
-  Codex to read the worktree's `AGENTS.md` and any local instructions.
-  After merging, remove the worktree with `git worktree remove` and delete
-  the branch.
+- Work in the main checkout, so changes show up at once in the user's preview
+  and builds. Use a git worktree only when the user asks for one. Commit on a
+  branch, not on main: `git switch -c <branch>` carries uncommitted changes
+  along. Other agents may share the checkout: before switching branches, run
+  `git status`, and ask the user if there are changes you didn't make. After
+  merging, switch back to main and delete the branch.
+- When a worktree is asked for: `git worktree add .worktrees/<branch> -b
+  <branch> main` (the folder is git-ignored), then work and run commands
+  there. Ignored files are not copied: `uv run` makes the worktree its own
+  `.venv`, `build/` and `work/` start empty. Link `.env` (art API keys),
+  `CLAUDE.local.md` and `AGENTS.override.md` from the main checkout as needed.
+  A root `AGENTS.override.md` replaces this file for Codex, so have it
+  instruct Codex to read the worktree's `AGENTS.md` and any local
+  instructions. After merging, remove the worktree with `git worktree remove`
+  and delete the branch.
 - PRs are squash-merged, so each PR becomes one commit on main. Its message
   describes the final change, not the PR's history: a title line, why, then
   what changed. Never paste the PR's commit messages one after another, and
