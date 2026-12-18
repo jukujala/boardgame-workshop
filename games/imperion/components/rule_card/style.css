@@ -5,8 +5,10 @@
 .title  { left: 8%; width: 84%; top: 12%; height: 7.5%; font-size: 6cqh; font-weight: bold; }
 .rule   { top: 20%; height: 0.8%; }
 
+/* The box starts 3% left of the text: it clips at its edge, and list bullets
+   hang a little outside the text on narrow print faces. */
 .body {
-  left: 8%; width: 84%;
+  left: 5%; width: 87%; padding-left: 3%; box-sizing: border-box;
   top: 23%; height: 70.5%;
   font-size: 4.3cqh;
   line-height: 1.25;

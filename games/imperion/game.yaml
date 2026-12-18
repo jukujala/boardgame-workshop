@@ -38,6 +38,15 @@ components:
       tgc:   {product: mini, fit: frame, frame_color: black, margin_px: 55, reflow: true,
               deck_id: 742F522C-F7C5-11F1-8CB4-2F717493DD02}
       print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
+      # printenbind.nl, poker size (their smallest deck card is 50 mm wide). 3 mm is
+      # cut off, leaving a 4 mm border: the least they advise, as cuts can be 1 mm off.
+      printenbind: {width_mm: 62, height_mm: 88, bleed_mm: 3, fit: frame, frame_color: black,
+                    margin_mm: 7, reflow: true, dpi: 600}
+      # mbprint.pl and makeplayingcards.com: the TGC mini card and its 1.5 mm border.
+      mbprint: {width_mm: 44.45, height_mm: 63.5, bleed_mm: 3, fit: frame, frame_color: black,
+                margin_mm: 4.5, reflow: true, dpi: 600}
+      mpc:     {width_mm: 44.45, height_mm: 63.5, bleed_mm: 3.175, fit: frame, frame_color: black,
+                margin_mm: 4.66, reflow: true, dpi: 600}
       tts:   {}
 
   land_card:
@@ -56,6 +65,14 @@ components:
       tgc:   {product: euro_square, fit: frame, frame_color: black, margin_px: 55,
               deck_id: 87612C52-F7D0-11F1-8525-41AA6477AD36}
       print: {width_mm: 69.85, fit: bleed, bleed_mm: 3}
+      # 60 mm is the tallest custom deck card printenbind.nl takes.
+      printenbind: {width_mm: 60, height_mm: 60, bleed_mm: 3, fit: frame, frame_color: black,
+                    margin_mm: 7, reflow: true, dpi: 600}
+      # 70 mm square, as on TGC (69.85), with its 1.5 mm border.
+      mbprint: {width_mm: 70, height_mm: 70, bleed_mm: 3, fit: frame, frame_color: black,
+                margin_mm: 4.5, reflow: true, dpi: 600}
+      mpc:     {width_mm: 70, height_mm: 70, bleed_mm: 3.175, fit: frame, frame_color: black,
+                margin_mm: 4.66, reflow: true, dpi: 600}
       tts:   {}
 
   rule_card:
@@ -66,6 +83,13 @@ components:
       tgc:   {product: euro_poker, fit: frame, frame_color: black, margin_px: 55, reflow: true,
               deck_id: 0345E0FE-F7D3-11F1-8CB4-36A07493DD02}
       print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}
+      printenbind: {width_mm: 62, height_mm: 88, bleed_mm: 3, fit: frame, frame_color: black,
+                    margin_mm: 7, reflow: true, dpi: 600}
+      # Poker size, as the TGC euro poker card (63.5x88.9), with its 1.5 mm border.
+      mbprint: {width_mm: 63, height_mm: 88, bleed_mm: 3, fit: frame, frame_color: black,
+                margin_mm: 4.5, reflow: true, dpi: 600}
+      mpc:     {width_mm: 63, height_mm: 88, bleed_mm: 3.175, fit: frame, frame_color: black,
+                margin_mm: 4.66, reflow: true, dpi: 600}
       tts:   {}
 
   # Not rendered: listed so the box has a complete bill of materials.

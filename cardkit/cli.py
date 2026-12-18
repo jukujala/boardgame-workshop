@@ -3,7 +3,7 @@
     cardkit build   [game] [-c component] [--id ID] [--force] [--scale N]
     cardkit check   [game] [--json] [--no-browser]
     cardkit preview [game] [--port 8000]
-    cardkit export  {pdf,tts,tgc,rulebook,all} [game]
+    cardkit export  {pdf,tts,tgc,printenbind,mbprint,mpc,rulebook,all} [game]
     cardkit compare [game] [-c component] [--id ID]
     cardkit diff    <git-ref> [game]
     cardkit info    [game]
@@ -108,8 +108,8 @@ def cmd_export(args) -> int:
         print("ERROR   --replace and --secrets need --upload or --dry-run")
         return 2
     game = load_game(args.game)
-    targets = ["pdf", "tts", "tgc", "rulebook"] if args.target == "all" else [args.target]
-    if any(t in ("pdf", "tts", "tgc") for t in targets):
+    targets = ["pdf", "tts", "tgc", *export.PRINTERS, "rulebook"] if args.target == "all" else [args.target]
+    if any(t != "rulebook" for t in targets):
         rc = cmd_build(argparse.Namespace(game=args.game, component=None, id=None, force=False, scale=None))
         if rc:
             print("export stopped: build has errors")
@@ -126,6 +126,8 @@ def cmd_export(args) -> int:
                 game, upload=args.upload, secrets=args.secrets, replace=args.replace, dry_run=args.dry_run,
                 only=args.component,
             )
+        elif target in export.PRINTERS:
+            paths, issues = export.export_printer(game, target)
         elif target == "rulebook":
             paths, issues = export.export_rulebook(game)
         _print_issues(issues)
@@ -351,8 +353,8 @@ def main(argv=None) -> int:
     p.add_argument("--no-open", action="store_true", help="do not open a browser")
     p.set_defaults(func=cmd_preview)
 
-    p = sub.add_parser("export", help="print-and-play PDF, Tabletop Simulator, The Game Crafter, rulebook")
-    p.add_argument("target", choices=["pdf", "tts", "tgc", "rulebook", "all"])
+    p = sub.add_parser("export", help="print-and-play PDF, Tabletop Simulator, The Game Crafter, card printers (docs/printers.md), rulebook")
+    p.add_argument("target", choices=["pdf", "tts", "tgc", "printenbind", "mbprint", "mpc", "rulebook", "all"])
     p.add_argument("game", nargs="?")
     p.add_argument("--backs", action="store_true", help="pdf: add back pages for duplex printing")
     p.add_argument("--upload", action="store_true", help="tgc: upload to each component's deck_id (docs/tgc.md)")

@@ -14,7 +14,7 @@ Fit rules:
            lines and art marked as bleeding run past the cut. The face shape
            must match the trim (within 1%). Text and icons are checked against
            the target's safe zone.
-    frame  put the face inside the product image minus margin_px on every side
+    frame  put the face inside the product image minus margin_px (or margin_mm) on every side
            (default: bleed + safe zone), on a frame_color background. By default
            the raw face is scaled uniformly, so a face of another shape gets a
            wider border on two sides. With reflow: true the card is re-rendered
@@ -25,6 +25,9 @@ Targets:
 
     tgc       The Game Crafter product images (trim + bleed at 300 DPI), optional upload
     pdf       print-and-play A4 sheets from the `print` target, with crop marks
+    printenbind, mbprint, mpc
+              print-ready files for a card printer (PRINTERS; docs/printers.md):
+              PDF/X-1a with one card per page, or one PNG per card
     tts       Tabletop Simulator deck sheets of raw faces
     rulebook  rules.md to PDF via Typst
 
@@ -36,6 +39,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -107,7 +111,7 @@ def target(game: Game, comp: Component, name: str, defaults: dict | None = None)
         trim, bleed, safe, dpi = p["trim"], p["bleed"], p["safe"], TGC_DPI
     else:
         width = float(conf.get("width_mm", face["width"]))
-        trim = (width, width * face["height"] / face["width"])
+        trim = (width, float(conf.get("height_mm", width * face["height"] / face["width"])))
         bleed = float(conf.get("bleed_mm", 0 if fit == "raw" else INCH / 8))
         safe = float(conf.get("safe_mm", INCH / 8))
         dpi = int(conf.get("dpi", game.dpi))
@@ -155,8 +159,10 @@ def fitted_images(game: Game, t: Target) -> tuple[dict[str, Path], list[Issue]]:
         return paths, result.issues + missing
     # frame
     full = t.image_px
-    margin = t.conf.get("margin_px")
-    margin = int(margin) if margin is not None else mm_to_px(t.bleed + t.safe, t.dpi)
+    if t.conf.get("margin_px") is not None:
+        margin = int(t.conf["margin_px"])
+    else:
+        margin = mm_to_px(float(t.conf.get("margin_mm", t.bleed + t.safe)), t.dpi)
     inner = (full[0] - 2 * margin, full[1] - 2 * margin)
     color = t.conf.get("frame_color", "black")
     issues: list[Issue] = []
@@ -312,6 +318,91 @@ def _pdf_page(cards, cols, x0, y0, cw, ch, bleed, mirror) -> str:
         parts.append(f'<div class="mark" style="top:{y - w / 2}mm; left:{right + 1}mm; height:{w}mm; width:{MARK}mm"></div>')
     parts.append("</div>")
     return "".join(parts)
+
+
+# ------------------------------------------------------------------ card printers
+
+
+@dataclass(frozen=True)
+class Printer:
+    """A card printer that takes print-ready files, one card per page or image.
+
+    docs/printers.md compares the printers: what they make besides cards and
+    how files reach them.
+    """
+
+    label: str
+    url: str
+    files: str  # "pdf": PDF/X-1a in Fogra39L CMYK; "png": one RGB image per card
+    backs: str = "separate"  # pdf: "separate" file with one back page, or "interleaved" front, back, ...
+    black: tuple[float, float, float, float] = (70, 50, 30, 100)  # rich black for pure black, CMYK %
+
+
+PRINTERS = {
+    "printenbind": Printer("Print&Bind", "https://www.printenbind.nl/en/card/card-deck", "pdf"),
+    "mbprint": Printer(
+        "MB Print", "https://mbprint.pl/en/produkt/custom-game-cards-printing/", "pdf",
+        backs="interleaved", black=(30, 30, 0, 100),
+    ),
+    "mpc": Printer("MakePlayingCards", "https://www.makeplayingcards.com/", "png"),
+}
+
+
+def export_printer(game: Game, name: str) -> tuple[list[Path], list[Issue]]:
+    """Print-ready files for components with an exports.<name> target, <name> in PRINTERS.
+
+    Files go to build/export/<name>/, per component and size (<comp>_<W>x<H>mm):
+      pdf, backs separate:     <stem>_fronts.pdf (one page per copy, CSV order) and <stem>_back.pdf
+      pdf, backs interleaved:  <stem>.pdf with front, back, front, back, ...
+      png:                     <stem>/front_001.png ... (one per copy) and <stem>/back.png
+    PDFs are trim plus bleed as PDF/X-1a:2001 in Fogra39L CMYK (cardkit/pdfx.py).
+    """
+    from cardkit.pdfx import ink, write_pdfx
+
+    printer = PRINTERS[name]
+    out_dir = export_dir(game) / name
+    if out_dir.exists():  # the folder holds exactly this export's files
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    written, issues = [], []
+    for comp in game.rendered_components():
+        t = target(game, comp, name)
+        if t is None:
+            continue
+        if t.fit == "raw" or "width_mm" not in t.conf:
+            raise GameError(f"{comp.name}.exports.{name}: needs width_mm, and fit: frame or bleed")
+        paths, found = fitted_images(game, t)
+        issues += found
+        fronts, back = _copies(comp, paths), paths.get(BACK_ID)
+        if back is None and printer.files == "pdf":
+            if printer.backs == "interleaved":  # the printer would read card 2 as the back of card 1
+                raise GameError(f"{comp.name}.exports.{name}: {printer.label} needs a back for every card; none was rendered")
+            issues.append(Issue("warning", f"{name}: no back was rendered; only fronts exported", comp.name))
+        stem = f"{comp.name}_{t.trim[0]:g}x{t.trim[1]:g}mm"
+        title = f"{game.root.name} {stem}"
+        black = ink(printer.black)
+        if printer.files == "png":
+            folder = out_dir / stem
+            folder.mkdir()
+            images = {f"front_{n:03d}.png": src for n, src in enumerate(fronts, 1)}
+            if back:
+                images["back.png"] = back
+            for file, src in images.items():
+                with Image.open(src) as img:
+                    img.convert("RGB").save(folder / file, dpi=(t.dpi, t.dpi))
+                written.append(folder / file)
+        elif printer.backs == "interleaved":
+            path = out_dir / f"{stem}.pdf"
+            pages = [p for front in fronts for p in ([front, back] if back else [front])]
+            write_pdfx(path, pages, t.image_mm, t.bleed, title, black)
+            written.append(path)
+        else:
+            for part, images in {"fronts": fronts, "back": [back] if back else []}.items():
+                if images:
+                    path = out_dir / f"{stem}_{part}.pdf"
+                    write_pdfx(path, images, t.image_mm, t.bleed, title, black)
+                    written.append(path)
+    return written, issues
 
 
 # ------------------------------------------------------------------ TTS

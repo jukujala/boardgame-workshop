@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlencode
 
+from PIL import Image
+
 from cardkit.html import HtmlBuild, Page
 from cardkit.issues import Issue
 from cardkit.project import Game
@@ -61,9 +63,37 @@ def png_path(game: Game, component: str, card_id: str, out_dir: Path | None = No
     return (out_dir or game.build_dir / "png") / component / f"{card_id}.png"
 
 
+def _fit_screenshot(path: Path, css: list[float], ppmm: float) -> None:
+    """Make a screenshot exactly the card's size (css: width and height in CSS px).
+
+    Chromium paints the card to the nearest whole CSS pixel and rounds the
+    screenshot up to one, which at print resolution is several image pixels of
+    white page at the right and bottom edge. Cut those off, and repeat the
+    card's last pixels where it was painted short of its size."""
+    scale = ppmm * 25.4 / 96  # image px per CSS px
+    want = [round(v * scale) for v in css]
+    with Image.open(path) as img:
+        painted = [min(w, int(round(v) * scale), have) for w, v, have in zip(want, css, img.size)]
+        if img.size == tuple(want) and painted == want:
+            return
+        w, h = painted
+        out = Image.new(img.mode, tuple(want))
+        card = img.crop((0, 0, w, h))
+        out.paste(card, (0, 0))
+    if want[0] > w:
+        out.paste(card.crop((w - 1, 0, w, h)).resize((want[0] - w, h)), (w, 0))
+    if want[1] > h:
+        out.paste(out.crop((0, h - 1, want[0], h)).resize((want[0], want[1] - h)), (0, h))
+    out.save(path)
+
+
+# Raise when the renderer's output changes, so cached images are made again.
+RENDERER_VERSION = 2  # 2: screenshots cut to the card's exact size (_fit_screenshot)
+
+
 def _page_hash(page: Page, dpi: int, options: RenderOptions) -> str:
     h = hashlib.sha256()
-    h.update(f"dpi={dpi} {options.key()}\n".encode())
+    h.update(f"renderer={RENDERER_VERSION} dpi={dpi} {options.key()}\n".encode())
     h.update(page.path.read_bytes())
     for dep in sorted(page.deps):
         try:
@@ -136,6 +166,7 @@ def render_pages(
             if screenshot:
                 out.parent.mkdir(parents=True, exist_ok=True)
                 tab.locator(".card").screenshot(path=str(out), animations="disabled")
+                _fit_screenshot(out, [mm_to_css_px(face[side] + 2 * options.bleed) for side in ("width", "height")], ppmm)
                 cache[key] = {"hash": digest, "issues": page_issues}
                 result.rendered.append(out)
         browser.close()

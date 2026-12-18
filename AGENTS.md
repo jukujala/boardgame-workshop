@@ -36,6 +36,8 @@ for the relevant procedure, seat prompts, debrief and session files.
 
 For deck setup and uploads, follow the [agent instructions](docs/AGENTS_tgc.md).
 The [printing guide](docs/tgc.md) covers account setup, proofing and ordering.
+[Printers](docs/printers.md) lists the other printers, their export targets and
+what each one makes besides cards.
 
 ## Commands
 
@@ -46,7 +48,7 @@ uv run cardkit build imperion       # raw PNGs, only changed cards; -c land_card
 uv run cardkit compare imperion     # current cards vs <game>/reference/<component>/<id>.png, if present
 uv run cardkit diff main imperion   # current cards vs the same game at another commit
 uv run cardkit preview imperion     # live-reloading browser view (for the human)
-uv run cardkit export all imperion  # pdf | tts | tgc | rulebook | all
+uv run cardkit export all imperion  # pdf | tts | tgc | printenbind | mbprint | mpc | rulebook | all
 uv run cardkit art prompt imperion land_sais      # assembled prompt, slot, request; --json
 uv run cardkit art generate imperion land_sais -n 4 [--model X] [--final] [--note "less fog"]
 uv run cardkit art sheet imperion [land_sais ...] # candidates inside the real cards

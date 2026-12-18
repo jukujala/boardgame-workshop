@@ -10,7 +10,7 @@ from cardkit.browser import RenderOptions, png_path, render_pages
 from cardkit.check import check_game
 from cardkit.cli import main
 from cardkit.compare import compare_dirs, reference_pairs
-from cardkit.export import export_pdf, export_tgc, export_tts, target, tts_grid
+from cardkit.export import export_pdf, export_printer, export_tgc, export_tts, target, tts_grid
 from cardkit.html import build_html
 from cardkit.project import GameError, load_game
 
@@ -230,6 +230,100 @@ def test_bleed_needs_matching_shape(tiny_game):
     game = load_game(str(tiny_game))
     with pytest.raises(GameError, match="face shape to match the trim"):
         target(game, game.components["card"], "tgc")
+
+
+def test_printenbind_pdfs(tiny_game):
+    import pikepdf
+
+    from cardkit.pdfx import BLACK
+
+    gy = tiny_game / "game.yaml"
+    assert export_printer(load_game(str(tiny_game)), "printenbind") == ([], [])  # no target declared
+    line = "              print: {width_mm: 44.45, fit: bleed, bleed_mm: 3}\n"
+    text = gy.read_text()
+    indent = next(x for x in text.splitlines() if x.strip().startswith("print:")).split("print:")[0]
+    conf = "printenbind: {width_mm: 62, height_mm: 88, bleed_mm: 3, fit: frame, margin_mm: 6, reflow: true, dpi: 600}"
+    old = f"{indent}{line.strip()}\n"
+    assert old in text
+    gy.write_text(text.replace(old, f"{old}{indent}{conf}\n"))
+    game = load_game(str(tiny_game))
+    comp = game.rendered_components()[0]
+    paths, _ = export_printer(game, "printenbind")
+    assert paths[0].name == "card_62x88mm_fronts.pdf"
+    # The card fills its frame: no strip of the white page at the right or bottom edge.
+    face = Image.open(game.build_dir / "export/_fitted/printenbind/_reflow/card/a.png").convert("RGB")
+    assert face.size == (1322, 1936)  # 68x94 mm minus 6 mm per side, at 600 DPI
+    w, h = face.size
+    assert face.getpixel((w - 1, 1)) == face.getpixel((1, h - 1)) == face.getpixel((1, 1)) != (255, 255, 255)
+    mm = 72 / 25.4
+    with pikepdf.open(paths[0]) as pdf:
+        assert len(pdf.pages) == sum(comp.copies(r) for r in comp.rows)
+        # PDF/X-1a:2001: version, conformance, printing condition, CMYK only.
+        assert pdf.pdf_version == "1.3"
+        assert str(pdf.docinfo["/GTS_PDFXConformance"]) == "PDF/X-1a:2001"
+        intent = pdf.Root.OutputIntents[0]
+        assert str(intent.OutputConditionIdentifier) == "FOGRA39" and intent.DestOutputProfile.N == 4
+        assert all(p.Resources.XObject.Card.ColorSpace == "/DeviceCMYK" for p in pdf.pages)
+        # The black border is the printer's rich black, not the profile's 317% ink.
+        assert tuple(pdf.pages[0].Resources.XObject.Card.read_bytes()[:4]) == BLACK
+        page = pdf.pages[0]
+        assert [float(x) for x in page.mediabox] == pytest.approx([0, 0, 68 * mm, 94 * mm], abs=0.01)
+        assert [float(x) for x in page.trimbox] == pytest.approx([3 * mm, 3 * mm, 65 * mm, 91 * mm], abs=0.01)
+
+
+def _add_target(tiny_game, conf: str) -> None:
+    gy = tiny_game / "game.yaml"
+    text = gy.read_text()
+    old = next(x for x in text.splitlines() if x.strip().startswith("print:")) + "\n"
+    indent = old.split("print:")[0]
+    gy.write_text(text.replace(old, f"{old}{indent}{conf}\n"))
+
+
+def test_mbprint_pdf_interleaves_backs(tiny_game):
+    import pikepdf
+
+    from cardkit.pdfx import ink
+
+    _add_target(tiny_game, "mbprint: {width_mm: 44.45, height_mm: 63.5, bleed_mm: 3, fit: frame, margin_mm: 4.5, reflow: true}")
+    game = load_game(str(tiny_game))
+    comp = game.rendered_components()[0]
+    paths, _ = export_printer(game, "mbprint")
+    assert [p.name for p in paths] == ["card_44.45x63.5mm.pdf"]
+    with pikepdf.open(paths[0]) as pdf:
+        cards = [p.Resources.XObject.Card.objgen for p in pdf.pages]
+        assert len(cards) == 2 * sum(comp.copies(r) for r in comp.rows)
+        assert len(set(cards[1::2])) == 1 and cards[1] not in cards[0::2]  # front, back, front, back
+        assert tuple(pdf.pages[0].Resources.XObject.Card.read_bytes()[:4]) == ink((30, 30, 0, 100))
+
+
+def test_mbprint_needs_backs(tiny_game):
+    _add_target(tiny_game, "mbprint: {width_mm: 44.45, height_mm: 63.5, bleed_mm: 3, fit: frame, margin_mm: 4.5, reflow: true}")
+    gy = tiny_game / "game.yaml"
+    gy.write_text("\n".join(x for x in gy.read_text().splitlines() if x.strip() != "back: back") + "\n")
+    game = load_game(str(tiny_game))
+    with pytest.raises(GameError, match="needs a back"):
+        export_printer(game, "mbprint")
+
+
+def test_near_black_ink_is_continuous():
+    from cardkit.pdfx import ink, to_cmyk
+
+    black = ink((30, 30, 0, 100))
+    total = [sum(to_cmyk(Image.new("RGB", (1, 1), (v, v, v)), black).getpixel((0, 0))) / 2.55 for v in range(256)]
+    assert round(total[0]) == 160  # pure black is the printer's rich black
+    assert max(total) < 250  # edge greys never jump to the profile's 317%
+    assert max(abs(a - b) for a, b in zip(total, total[1:])) < 5
+
+
+def test_mpc_pngs(tiny_game):
+    _add_target(tiny_game, "mpc: {width_mm: 44.45, height_mm: 63.5, bleed_mm: 3.175, fit: frame, margin_mm: 4.66, reflow: true}")
+    game = load_game(str(tiny_game))
+    comp = game.rendered_components()[0]
+    paths, _ = export_printer(game, "mpc")
+    copies = sum(comp.copies(r) for r in comp.rows)
+    assert [p.name for p in paths] == [f"front_{n:03d}.png" for n in range(1, copies + 1)] + ["back.png"]
+    assert {p.parent.name for p in paths} == {"card_44.45x63.5mm"}
+    assert Image.open(paths[0]).size == (600, 825)  # MPC's mini card: 1.75x2.5 in plus 1/8 in bleed, 300 DPI
 
 
 def test_tts_grid():
